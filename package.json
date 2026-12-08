@@ -2,19 +2,22 @@
   "name": "tadabbur",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "Learn Quranic Arabic in context: word study, root families, source transparency and private reflection.",
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "npm run data && next dev",
+    "build": "npm run data && next build",
     "start": "next start",
+    "data": "node scripts/build-morphology.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "next": "^16.5.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
@@ -22,5 +25,8 @@
     "@types/react-dom": "^19.3.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }
