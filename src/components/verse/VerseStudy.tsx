@@ -5,20 +5,30 @@ import type { VerseText } from "@/lib/qf/types";
 import type { StudyWord } from "@/lib/align";
 import { SourceChip } from "@/components/SourceChip";
 import { WordPanel } from "./WordPanel";
+import { PracticeRunner } from "@/components/practice/PracticeRunner";
 import { useLocal } from "@/lib/local/storage";
 import { recordStudy, STUDIED_KEY, type StudiedWord } from "@/lib/local/studied";
 import styles from "./VerseStudy.module.css";
+
+export type Mode = "study" | "practice";
+
+const MODES: { id: Mode; label: string }[] = [
+  { id: "study", label: "Study" },
+  { id: "practice", label: "Practice" },
+];
 
 type Props = {
   verse: VerseText;
   words: StudyWord[];
   chapterName: string;
   initialWord: number | null;
+  initialMode?: Mode;
 };
 
-export function VerseStudy({ verse, words, chapterName, initialWord }: Props) {
+export function VerseStudy({ verse, words, chapterName, initialWord, initialMode = "study" }: Props) {
   const [showGlosses, setShowGlosses] = useState(true);
   const [selected, setSelected] = useState<number | null>(initialWord);
+  const [mode, setMode] = useState<Mode>(initialMode);
   const mock = verse.origin === "mock";
   const [, setStudied] = useLocal<StudiedWord[]>(STUDIED_KEY, []);
   const current = words.find((w) => w.position === selected) ?? null;
@@ -38,6 +48,19 @@ export function VerseStudy({ verse, words, chapterName, initialWord }: Props) {
   }, [current, verse.surah, verse.verse, setStudied]);
 
   return (
+    <>
+    <div role="tablist" aria-label="Mode" className={styles.tabs}>
+      {MODES.map((m) => (
+        <button key={m.id} role="tab" type="button" aria-selected={mode === m.id} className={styles.tab} onClick={() => setMode(m.id)}>
+          {m.label}
+        </button>
+      ))}
+    </div>
+    {mode === "practice" ? (
+      <section className="card">
+        <PracticeRunner verseKey={verse.key} />
+      </section>
+    ) : (
     <section className={current ? styles.layoutWithPanel : styles.layout}>
       <div className={`card ${styles.verseCard}`}>
         <header className={styles.verseHeader}>
@@ -88,5 +111,7 @@ export function VerseStudy({ verse, words, chapterName, initialWord }: Props) {
         </div>
       )}
     </section>
+    )}
+    </>
   );
 }

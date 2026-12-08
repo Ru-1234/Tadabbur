@@ -6,7 +6,7 @@ import { alignVerse } from "@/lib/align";
 import { SetupNotice, Notice } from "@/components/Notice";
 import { VerseStudy } from "@/components/verse/VerseStudy";
 
-type Params = { params: Promise<{ surah: string; verse: string }>; searchParams: Promise<{ word?: string }> };
+type Params = { params: Promise<{ surah: string; verse: string }>; searchParams: Promise<{ word?: string; mode?: string }> };
 
 export async function generateMetadata({ params }: Params) {
   const { surah, verse } = await params;
@@ -16,7 +16,9 @@ export async function generateMetadata({ params }: Params) {
 export default async function VersePage({ params, searchParams }: Params) {
   const surah = Number((await params).surah);
   const verse = Number((await params).verse);
-  const focusWord = Number((await searchParams).word) || null;
+  const query = await searchParams;
+  const focusWord = Number(query.word) || null;
+  const initialMode = query.mode === "practice" ? "practice" : "study";
   const chapter = await getChapter(surah);
   if (!chapter || !Number.isInteger(verse) || verse < 1 || verse > chapter.versesCount) notFound();
 
@@ -54,6 +56,7 @@ export default async function VersePage({ params, searchParams }: Params) {
         words={words}
         chapterName={chapter.nameSimple}
         initialWord={focusWord}
+        initialMode={initialMode}
       />
     </div>
   );

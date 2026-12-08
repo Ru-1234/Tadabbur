@@ -40,6 +40,9 @@ export function getDataMode(): DataMode {
       scope: process.env.QF_SCOPE?.trim() || "content",
       translationId: Number(process.env.QF_TRANSLATION_ID) || 20,
       ...ENDPOINTS[env],
+      // Optional overrides, e.g. to point at a local stub server in tests.
+      ...(process.env.QF_TOKEN_URL ? { tokenUrl: process.env.QF_TOKEN_URL } : {}),
+      ...(process.env.QF_API_BASE ? { apiBase: process.env.QF_API_BASE } : {}),
     },
   };
 }

@@ -1,0 +1,32 @@
+.runner { display: flex; flex-direction: column; gap: 0.9rem; }
+.compact .words { padding: 0.25rem 0; }
+.progress { display: flex; gap: 0.35rem; }
+.pip { width: 1.6rem; height: 0.45rem; border-radius: 999px; background: var(--mist); border: 1.5px solid var(--periwinkle); }
+.pipDone { background: var(--cornflower); border-color: var(--cornflower); }
+.pipNow { border-color: var(--cobalt); }
+.prompt { font-size: 1.1rem; margin: 0; }
+.rootInline { font-size: 1.4rem; color: var(--cobalt); }
+.words { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.word { border: 2px solid var(--periwinkle); background: var(--card); border-radius: 14px; padding: 0.1rem 0.6rem; }
+.word :global(.arabic) { font-size: 1.7rem; line-height: 1.9; }
+.word:not(:disabled):hover { border-color: var(--cobalt); background: var(--mist); }
+.word:disabled { cursor: default; }
+.target { border-color: var(--cobalt); background: var(--mist); box-shadow: 0 3px 0 var(--cornflower); }
+.right { border-color: var(--ok) !important; background: color-mix(in srgb, var(--ok) 14%, var(--card)) !important; }
+.wrong { border-color: var(--warn) !important; background: color-mix(in srgb, var(--warn) 14%, var(--card)) !important; }
+.options { display: grid; gap: 0.5rem; }
+.option { justify-content: flex-start; border-color: var(--periwinkle); border-radius: 14px; font-weight: 700; }
+.feedback { border-radius: var(--radius); padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.6rem; align-items: flex-start; border: 2px dashed; }
+.feedback p { margin: 0; }
+.fbRight { border-color: var(--ok); }
+.fbWrong { border-color: var(--warn); }
+.fbChips { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.footnote { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin: 0; }
+.done { text-align: center; padding: 1rem; }
+.doneStar { color: var(--cobalt); }
+.doneScore { font-size: 2.2rem; font-weight: 800; margin: 0.25rem 0; }
+.wordsList { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.6rem; list-style: none; padding: 0; margin: 0; }
+.wordItem { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.6rem 0.9rem; }
+.wordItem :global(.arabic) { font-size: 1.5rem; }
+.meter { height: 0.4rem; border-radius: 999px; background: var(--mist); overflow: hidden; margin-top: 0.3rem; }
+.meter span { display: block; height: 100%; background: var(--cornflower); }
