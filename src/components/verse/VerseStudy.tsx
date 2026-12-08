@@ -6,15 +6,17 @@ import type { StudyWord } from "@/lib/align";
 import { SourceChip } from "@/components/SourceChip";
 import { WordPanel } from "./WordPanel";
 import { PracticeRunner } from "@/components/practice/PracticeRunner";
+import { ReflectPanel } from "@/components/journal/ReflectPanel";
 import { useLocal } from "@/lib/local/storage";
 import { recordStudy, STUDIED_KEY, type StudiedWord } from "@/lib/local/studied";
 import styles from "./VerseStudy.module.css";
 
-export type Mode = "study" | "practice";
+export type Mode = "study" | "practice" | "reflect";
 
 const MODES: { id: Mode; label: string }[] = [
   { id: "study", label: "Study" },
   { id: "practice", label: "Practice" },
+  { id: "reflect", label: "Reflect" },
 ];
 
 type Props = {
@@ -59,6 +61,12 @@ export function VerseStudy({ verse, words, chapterName, initialWord, initialMode
     {mode === "practice" ? (
       <section className="card">
         <PracticeRunner verseKey={verse.key} />
+      </section>
+    ) : mode === "reflect" ? (
+      <section className="card">
+        <p className={`arabic ${styles.reflectAyah}`} dir="rtl" lang="ar">{verse.arabic}</p>
+        {verse.translation && <p className="muted small">{verse.translation.text} ({verse.translation.resourceName})</p>}
+        <ReflectPanel verseKey={verse.key} />
       </section>
     ) : (
     <section className={current ? styles.layoutWithPanel : styles.layout}>

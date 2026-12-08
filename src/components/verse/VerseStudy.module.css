@@ -31,3 +31,4 @@
 .tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border: 2px solid var(--periwinkle); border-radius: 999px; background: var(--card); }
 .tab { border: 0; background: transparent; padding: 0.35rem 1rem; border-radius: 999px; font-weight: 800; color: var(--ink-soft); }
 .tab[aria-selected="true"] { background: var(--cobalt); color: #fff; }
+.reflectAyah { font-size: 1.8rem; line-height: 2; margin: 0 0 0.5rem; }

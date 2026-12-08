@@ -18,7 +18,7 @@ export default async function VersePage({ params, searchParams }: Params) {
   const verse = Number((await params).verse);
   const query = await searchParams;
   const focusWord = Number(query.word) || null;
-  const initialMode = query.mode === "practice" ? "practice" : "study";
+  const initialMode = query.mode === "practice" || query.mode === "reflect" ? query.mode : "study";
   const chapter = await getChapter(surah);
   if (!chapter || !Number.isInteger(verse) || verse < 1 || verse > chapter.versesCount) notFound();
 
