@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { VerseText } from "@/lib/qf/types";
 import type { StudyWord } from "@/lib/align";
 import { SourceChip } from "@/components/SourceChip";
+import { WordPanel } from "./WordPanel";
+import { useLocal } from "@/lib/local/storage";
+import { recordStudy, STUDIED_KEY, type StudiedWord } from "@/lib/local/studied";
 import styles from "./VerseStudy.module.css";
 
 type Props = {
@@ -17,9 +20,25 @@ export function VerseStudy({ verse, words, chapterName, initialWord }: Props) {
   const [showGlosses, setShowGlosses] = useState(true);
   const [selected, setSelected] = useState<number | null>(initialWord);
   const mock = verse.origin === "mock";
+  const [, setStudied] = useLocal<StudiedWord[]>(STUDIED_KEY, []);
+  const current = words.find((w) => w.position === selected) ?? null;
+
+  // Remember studied words on this device so Practice can bring them back later.
+  useEffect(() => {
+    if (!current) return;
+    setStudied((list) =>
+      recordStudy(list, {
+        loc: `${verse.surah}:${verse.verse}:${current.position}`,
+        arabic: current.arabic,
+        gloss: current.gloss,
+        root: current.morph?.root ?? null,
+        lemma: current.morph?.lemma ?? null,
+      }),
+    );
+  }, [current, verse.surah, verse.verse, setStudied]);
 
   return (
-    <section className={styles.layout}>
+    <section className={current ? styles.layoutWithPanel : styles.layout}>
       <div className={`card ${styles.verseCard}`}>
         <header className={styles.verseHeader}>
           <h1 className={styles.ref}>
@@ -63,6 +82,11 @@ export function VerseStudy({ verse, words, chapterName, initialWord }: Props) {
         </div>
         <p className={`small muted ${styles.hint}`}>Tap any Arabic word to study it.</p>
       </div>
+      {current && (
+        <div className={styles.panelSlot}>
+          <WordPanel word={current} surah={verse.surah} verse={verse.verse} mock={mock} onClose={() => setSelected(null)} />
+        </div>
+      )}
     </section>
   );
 }

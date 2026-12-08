@@ -1,0 +1,17 @@
+.panel { display: flex; flex-direction: column; gap: 0.25rem; border-color: var(--cobalt); }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.arabic { font-size: 3rem; text-align: center; margin: 0; line-height: 1.8; color: var(--ink); }
+.translit { text-align: center; margin: 0; color: var(--ink-soft); font-style: italic; }
+.block { border-top: 2px dashed var(--periwinkle); padding-top: 0.75rem; margin-top: 0.5rem; }
+.label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); display: flex; align-items: center; gap: 0.35rem; }
+.meaning { font-size: 1.35rem; font-weight: 800; margin: 0 0 0.4rem; color: var(--cobalt); }
+.root { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; text-decoration: none; border: 2px solid var(--periwinkle); border-radius: 14px; padding: 0.3rem 0.9rem; background: var(--mist); color: var(--ink); }
+.root .arabic, .root :global(.arabic) { font-size: 1.8rem; color: var(--ink); }
+.root:hover { border-color: var(--cobalt); }
+.note { color: var(--ink-soft); margin: 0.4rem 0; }
+.lemma { font-size: 1.3rem; }
+.headline { font-weight: 800; margin: 0; }
+.details { margin: 0.3rem 0 0.5rem; padding-inline-start: 1.1rem; }
+.details li { margin: 0.1rem 0; }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.75rem; }
+.warn { background: color-mix(in srgb, var(--warn) 14%, var(--card)); border: 2px dashed var(--warn); border-radius: var(--radius-sm); padding: 0.5rem 0.7rem; font-size: 0.85rem; }
