@@ -13,19 +13,39 @@ export class QfError extends Error {
   }
 }
 
-async function getToken(config: QfConfig): Promise<string> {
-  if (token && token.env === config.env && Date.now() < token.expiresAt) return token.value;
-  const res = await fetch(config.tokenUrl, {
+async function requestToken(config: QfConfig, scope: string): Promise<Response> {
+  return fetch(config.tokenUrl, {
     method: "POST",
     headers: {
       Authorization: "Basic " + Buffer.from(`${config.clientId}:${config.clientSecret}`).toString("base64"),
       "Content-Type": "application/x-www-form-urlencoded",
       "User-Agent": "Tadabbur/0.1",
     },
-    body: new URLSearchParams({ grant_type: "client_credentials", scope: config.scope }),
+    body: new URLSearchParams({ grant_type: "client_credentials", scope }),
     cache: "no-store",
   });
-  if (!res.ok) throw new QfError(`Quran Foundation sign-in failed (${res.status})`, res.status);
+}
+
+async function getToken(config: QfConfig): Promise<string> {
+  if (token && token.env === config.env && Date.now() < token.expiresAt) return token.value;
+  // Credentials hold either the "content" or the "content.quran.read" scope; try the configured one first.
+  const scopes = [...new Set([config.scope, "content", "content.quran.read"])];
+  let res: Response | null = null;
+  let detail = "";
+  for (const scope of scopes) {
+    res = await requestToken(config, scope);
+    if (res.ok) break;
+    const body = (await res.json().catch(() => ({}))) as { error?: string; error_description?: string };
+    detail = [body.error, body.error_description].filter(Boolean).join(": ");
+    if (res.status !== 400 || body.error !== "invalid_scope") break;
+  }
+  if (!res || !res.ok) {
+    const hint =
+      res?.status === 401 || detail.startsWith("invalid_client")
+        ? ` Check QF_CLIENT_ID / QF_CLIENT_SECRET, and that QF_ENV (${config.env}) matches the environment your keys were issued for.`
+        : "";
+    throw new QfError(`Quran Foundation sign-in failed (${res?.status}${detail ? `, ${detail}` : ""}).${hint}`, res?.status);
+  }
   const json = (await res.json()) as { access_token: string; expires_in?: number };
   // Refresh a minute early so a request never carries an expired token.
   token = { value: json.access_token, env: config.env, expiresAt: Date.now() + ((json.expires_in ?? 3600) - 60) * 1000 };
