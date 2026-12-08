@@ -11,7 +11,10 @@
     "start": "next start",
     "data": "node scripts/build-morphology.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "stub": "node scripts/qf-stub.mjs",
+    "dev:stub": "npm run data && QF_CLIENT_ID=cid QF_CLIENT_SECRET=stub QF_TOKEN_URL=http://127.0.0.1:4555/oauth2/token QF_API_BASE=http://127.0.0.1:4555/content/api/v4 next dev",
+    "dev:mock": "npm run data && TADABBUR_MOCK=1 next dev"
   },
   "dependencies": {
     "next": "^16.5.1",
