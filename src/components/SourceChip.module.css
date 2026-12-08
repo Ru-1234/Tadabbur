@@ -1,0 +1,19 @@
+.wrap { position: relative; display: inline-block; }
+.chip { cursor: pointer; font-family: var(--font-ui); direction: ltr; }
+.chip:hover { background: var(--mist); }
+.dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.text { color: var(--tier-text); }
+.human { color: var(--tier-human); }
+.data { color: var(--tier-data); }
+.team { color: var(--tier-team); border-style: dashed; }
+.mock { color: var(--warn); border-style: dashed; }
+.popover {
+  position: absolute; z-index: 40; top: calc(100% + 6px); left: 0;
+  width: min(22rem, 80vw); display: flex; flex-direction: column; gap: 0.4rem;
+  font-size: 0.875rem; text-align: left; direction: ltr; padding: 1rem;
+}
+.tier { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+.title { font-size: 1rem; }
+.body { color: var(--ink); }
+.caveat { background: var(--mist); border-radius: var(--radius-sm); padding: 0.5rem 0.6rem; }
+.licence { color: var(--ink-soft); font-size: 0.8rem; }

@@ -1,0 +1,30 @@
+.layout { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.layoutWithPanel { composes: layout; }
+@media (min-width: 900px) {
+  .layoutWithPanel { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+}
+.verseCard { padding: 1.5rem; position: relative; }
+.verseHeader { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.ref { font-size: 1.15rem; margin: 0; }
+.key { display: inline-block; margin-inline-start: 0.4rem; padding: 0 0.55rem; border-radius: 999px; background: var(--mist); border: 2px solid var(--periwinkle); font-size: 0.9rem; }
+.toggle { display: inline-flex; gap: 0.4rem; align-items: center; }
+.toggle input { width: auto; }
+.words { display: flex; flex-wrap: wrap; gap: 0.35rem 0.25rem; justify-content: flex-start; padding: 0.5rem 0 1rem; }
+.word {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 0.15rem;
+  border: 2px solid transparent; border-radius: 14px; background: transparent;
+  padding: 0.3rem 0.5rem 0.4rem; min-width: 3rem; max-width: 9.5rem;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+}
+.word:hover { background: var(--mist); border-color: var(--periwinkle); transform: translateY(-1px); }
+.selected, .selected:hover { background: var(--mist); border-color: var(--cobalt); box-shadow: 0 3px 0 var(--cornflower); }
+.wordAr { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.9; color: var(--ink); }
+.gloss { font-size: 0.78rem; color: var(--ink-soft); text-align: center; line-height: 1.2; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.translation { border-top: 2px dashed var(--periwinkle); padding-top: 1rem; }
+.translation p { font-size: 1.08rem; margin: 0 0 0.5rem; }
+.hint { margin: 1rem 0 0; }
+.panelSlot { position: sticky; top: 5.5rem; }
+@media (max-width: 899px) {
+  .panelSlot { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 30; max-height: 72vh; overflow-y: auto; padding: 0 0.5rem 0.5rem; }
+}

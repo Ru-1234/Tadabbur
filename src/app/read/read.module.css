@@ -1,0 +1,10 @@
+.grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.75rem; }
+.surah { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--ink); padding: 0.8rem 1rem; transition: transform 0.12s ease; }
+.surah:hover { transform: translateY(-2px) rotate(-0.4deg); border-color: var(--cornflower); }
+.disabled { opacity: 0.45; }
+.no { display: inline-grid; place-items: center; min-width: 2.2rem; height: 2.2rem; border: 2px solid var(--ink); border-radius: 50%; font-weight: 800; font-size: 0.85rem; background: var(--mist); }
+.names { display: flex; flex-direction: column; flex: 1; }
+.ar { font-size: 1.35rem; color: var(--cobalt); }
+.verses { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); gap: 0.5rem; }
+.verseLink { display: grid; place-items: center; height: 3rem; border-radius: 14px; border: 2px solid var(--periwinkle); background: var(--card); text-decoration: none; color: var(--ink); font-weight: 800; }
+.verseLink:hover { border-color: var(--cobalt); background: var(--mist); }
