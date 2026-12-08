@@ -1,0 +1,6 @@
+.lead { font-size: 1.1rem; color: var(--ink-soft); max-width: 60ch; }
+.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0.9rem; }
+.tier h2 { font-size: 1.2rem; }
+.tierName { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 0.25rem; }
+.caveat { background: var(--mist); border-radius: var(--radius-sm); padding: 0.5rem 0.7rem; font-size: 0.92rem; }
+.row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
