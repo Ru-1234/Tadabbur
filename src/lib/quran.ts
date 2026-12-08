@@ -1,7 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { getDataMode, surahAvailable } from "./qf/config";
-import { fetchChapters, fetchVerse, QfError } from "./qf/client";
+import { fetchAyahTranslation, fetchChapters, fetchTranslationResources, fetchVerse, QfError } from "./qf/client";
+import { stripTranslationHtml } from "./qf/normalize";
+import type { QfConfig } from "./qf/config";
 import { normalizeVerse } from "./qf/normalize";
 import type { ChapterInfo, VerseText } from "./qf/types";
 import { getVerseCounts, getVerseMorphology } from "./morphology/store";
@@ -30,7 +32,9 @@ export const getVerse = cache(async (surah: number, verse: number): Promise<Vers
   }
   try {
     const raw = await fetchVerse(mode.config, `${surah}:${verse}`);
-    return { ok: true, verse: normalizeVerse(raw, `Translation #${mode.config.translationId}`) };
+    const text = normalizeVerse(raw, `Translation #${mode.config.translationId}`);
+    if (!text.translation) text.translation = await fallbackTranslation(mode.config, text.key);
+    return { ok: true, verse: text };
   } catch (err) {
     const message = err instanceof QfError ? err.message : "Could not reach the Quran Foundation API.";
     return { ok: false, reason: "error", message };
@@ -80,4 +84,27 @@ export const getChapters = cache(async (): Promise<ChapterInfo[]> => {
 
 export async function getChapter(id: number): Promise<ChapterInfo | undefined> {
   return (await getChapters()).find((c) => c.id === id);
+}
+
+/** Picks the configured translation if the API lists it, otherwise the first English one. */
+export const pickTranslationId = cache(async (config: QfConfig): Promise<{ id: number; name: string } | null> => {
+  const list = await fetchTranslationResources(config);
+  const chosen =
+    list.find((t) => t.id === config.translationId) ?? list.find((t) => t.language_name?.toLowerCase() === "english") ?? list[0];
+  return chosen ? { id: chosen.id, name: chosen.author_name ? `${chosen.name}` : chosen.name } : null;
+});
+
+/**
+ * Some API setups return verses without the requested translation. Ask the translation endpoint
+ * directly, with a translation the API actually lists. Returns null rather than guessing.
+ */
+async function fallbackTranslation(config: QfConfig, key: string): Promise<VerseText["translation"]> {
+  try {
+    const pick = await pickTranslationId(config);
+    if (!pick) return null;
+    const t = await fetchAyahTranslation(config, pick.id, key);
+    return t?.text ? { text: stripTranslationHtml(t.text), resourceName: t.resource_name ?? pick.name, resourceId: pick.id } : null;
+  } catch {
+    return null;
+  }
 }

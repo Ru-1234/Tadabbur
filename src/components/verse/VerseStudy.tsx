@@ -108,7 +108,11 @@ export function VerseStudy({ verse, words, chapterName, initialWord, initialMode
               <SourceChip source="translation" label={`Translation · ${verse.translation.resourceName}`} />
             </>
           ) : (
-            <p className="muted small">No translation in mock mode. Tadabbur never fills the gap with generated text.</p>
+            <p className="muted small">
+              {mock
+                ? "No translation in mock mode. Tadabbur never fills the gap with generated text."
+                : "The Quran Foundation API returned no translation for this ayah. If this happens on every ayah, your API keys may be missing the content.translations.read scope. Tadabbur never fills the gap with generated text."}
+            </p>
           )}
         </div>
         <p className={`small muted ${styles.hint}`}>Tap any Arabic word to study it.</p>

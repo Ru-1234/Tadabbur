@@ -1,11 +1,11 @@
 import "server-only";
-import type { QfChapter, QfVerse } from "./types";
+import type { QfChapter, QfTranslation, QfVerse } from "./types";
 import type { QfConfig } from "./config";
 
 // Quran Foundation terms allow caching content for up to one week; we revalidate daily.
 const REVALIDATE_SECONDS = 60 * 60 * 24;
 
-let token: { value: string; expiresAt: number; env: string } | null = null;
+let token: { value: string; expiresAt: number; env: string; scope: string } | null = null;
 
 export class QfError extends Error {
   constructor(message: string, readonly status?: number) {
@@ -28,8 +28,12 @@ async function requestToken(config: QfConfig, scope: string): Promise<Response> 
 
 async function getToken(config: QfConfig): Promise<string> {
   if (token && token.env === config.env && Date.now() < token.expiresAt) return token.value;
-  // Credentials hold either the "content" or the "content.quran.read" scope; try the configured one first.
-  const scopes = [...new Set([config.scope, "content", "content.quran.read"])];
+  // Older credentials hold the broad "content" scope; newer ones hold granular scopes, and the
+  // translation endpoints need "content.translations.read" on top of "content.quran.read".
+  const granular = "content.quran.read content.translations.read";
+  const scopes = [
+    ...new Set([config.scope === "content" ? "content" : granular, config.scope, "content", granular, "content.quran.read"]),
+  ];
   let res: Response | null = null;
   let detail = "";
   for (const scope of scopes) {
@@ -46,9 +50,14 @@ async function getToken(config: QfConfig): Promise<string> {
         : "";
     throw new QfError(`Quran Foundation sign-in failed (${res?.status}${detail ? `, ${detail}` : ""}).${hint}`, res?.status);
   }
-  const json = (await res.json()) as { access_token: string; expires_in?: number };
+  const json = (await res.json()) as { access_token: string; expires_in?: number; scope?: string };
   // Refresh a minute early so a request never carries an expired token.
-  token = { value: json.access_token, env: config.env, expiresAt: Date.now() + ((json.expires_in ?? 3600) - 60) * 1000 };
+  token = {
+    value: json.access_token,
+    env: config.env,
+    scope: json.scope ?? "",
+    expiresAt: Date.now() + ((json.expires_in ?? 3600) - 60) * 1000,
+  };
   return token.value;
 }
 
@@ -82,4 +91,29 @@ export async function fetchVerse(config: QfConfig, key: string): Promise<QfVerse
 export async function fetchChapters(config: QfConfig): Promise<QfChapter[]> {
   const data = await qfGet<{ chapters: QfChapter[] }>(config, "/chapters", { language: "en" });
   return data.chapters;
+}
+
+/** Scopes granted to the current token (for the /api/health check). */
+export async function grantedScopes(config: QfConfig): Promise<string> {
+  await getToken(config);
+  return token?.scope ?? "";
+}
+
+export interface QfTranslationResource {
+  id: number;
+  name: string;
+  author_name?: string;
+  language_name?: string;
+}
+
+export async function fetchTranslationResources(config: QfConfig): Promise<QfTranslationResource[]> {
+  const data = await qfGet<{ translations: QfTranslationResource[] }>(config, "/resources/translations", { language: "en" });
+  return data.translations ?? [];
+}
+
+export async function fetchAyahTranslation(config: QfConfig, resourceId: number, key: string): Promise<QfTranslation | null> {
+  const data = await qfGet<{ translations: QfTranslation[] }>(config, `/translations/${resourceId}/by_ayah/${key}`, {
+    fields: "resource_name",
+  });
+  return data.translations?.[0] ?? null;
 }
