@@ -5,6 +5,7 @@ import styles from "./AppShell.module.css";
 
 const NAV = [
   { href: "/read", label: "Read" },
+  { href: "/roots", label: "Roots" },
   { href: "/practice", label: "Practice" },
   { href: "/journal", label: "Journal" },
   { href: "/sources", label: "Sources" },
