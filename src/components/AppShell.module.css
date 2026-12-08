@@ -1,0 +1,21 @@
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+.header {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 2px dashed var(--periwinkle);
+}
+.headerInner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.7rem; padding-bottom: 0.7rem; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 0.55rem; text-decoration: none; color: var(--ink); font-size: 1.25rem; }
+.brand strong { letter-spacing: 0.01em; }
+.brandStar { color: var(--cobalt); transform: rotate(-12deg); }
+.brandArabic { margin-inline-start: 0.5rem; color: var(--ink-soft); font-size: 1.2rem; }
+.nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.navLink {
+  text-decoration: none; color: var(--ink); font-weight: 700;
+  padding: 0.35rem 0.8rem; border-radius: 999px; border: 2px solid transparent;
+}
+.navLink:hover { border-color: var(--periwinkle); background: var(--mist); }
+.main { flex: 1; padding-top: 1.75rem; padding-bottom: 3rem; width: 100%; }
+.footer { border-top: 2px dashed var(--periwinkle); padding: 1.25rem 0 2rem; }
+.footer p { margin: 0.3rem 0; }

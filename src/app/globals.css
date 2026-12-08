@@ -1,0 +1,123 @@
+/* Tadabbur design tokens: a hand-drawn "blue ink on paper" palette. */
+:root {
+  --ink: #1d2b5c;          /* navy outline ink: headings, Arabic text */
+  --ink-soft: #46578f;     /* secondary text */
+  --cobalt: #3c5bb8;       /* primary actions, links */
+  --cornflower: #6f8fe0;   /* highlights, selected word */
+  --periwinkle: #b7c7f2;   /* borders, chips */
+  --mist: #e6ecfa;         /* panels */
+  --paper: #f8fafe;        /* page background */
+  --card: #ffffff;
+  --dot: rgba(60, 91, 184, 0.09);
+
+  /* provenance tiers: each source type keeps one colour everywhere */
+  --tier-text: #1d2b5c;    /* verified Quran text */
+  --tier-human: #3c5bb8;   /* named human work: translation, gloss, tafsir */
+  --tier-data: #2f7f9e;    /* annotated data: QAC morphology */
+  --tier-team: #6b7aa6;    /* written by the Tadabbur team: prompts, UI copy */
+  --tier-ai: #7a68cf;      /* AI (not used in this version) */
+  --warn: #b7791f;
+  --ok: #2f8a5b;
+
+  --radius: 18px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 0 rgba(29, 43, 92, 0.08), 0 8px 24px rgba(29, 43, 92, 0.07);
+  --font-ui: var(--font-nunito), system-ui, sans-serif;
+  --font-arabic: var(--font-amiri-quran), "Amiri Quran", "Scheherazade New", serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e4eaff;
+    --ink-soft: #a9b6e3;
+    --cobalt: #8ea7f5;
+    --cornflower: #6f8fe0;
+    --periwinkle: #3a4a85;
+    --mist: #1b2650;
+    --paper: #0f1733;
+    --card: #16204a;
+    --dot: rgba(142, 167, 245, 0.08);
+    --tier-text: #e4eaff;
+    --tier-human: #8ea7f5;
+    --tier-data: #6cc3df;
+    --tier-team: #a3afd6;
+    --tier-ai: #b3a6f2;
+    --shadow: 0 2px 0 rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+  background-size: 14px 14px;
+  line-height: 1.55;
+  min-height: 100vh;
+}
+a { color: var(--cobalt); text-underline-offset: 3px; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5rem; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--cornflower); outline-offset: 2px; border-radius: 6px; }
+
+.container { max-width: 980px; margin: 0 auto; padding: 0 1.25rem; }
+.stack > * + * { margin-top: 1rem; }
+.muted { color: var(--ink-soft); }
+.small { font-size: 0.875rem; }
+.arabic { font-family: var(--font-arabic); direction: rtl; }
+
+.card {
+  background: var(--card);
+  border: 2px solid var(--periwinkle);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+
+.btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.btn:hover { transform: translateY(-1px) rotate(-0.5deg); background: var(--mist); }
+.btn-primary { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.btn-primary:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn-ghost { border-color: transparent; background: transparent; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  border-radius: 999px; padding: 0.1rem 0.6rem;
+  font-size: 0.78rem; font-weight: 700;
+  border: 1.5px solid currentColor;
+  background: var(--card);
+  white-space: nowrap;
+}
+
+input, textarea, select {
+  font: inherit; color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--periwinkle);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+  width: 100%;
+}
+textarea { min-height: 9rem; resize: vertical; }
+
+/* hand-drawn wobble underline for section titles */
+.doodle-title { position: relative; display: inline-block; }
+.doodle-title::after {
+  content: ""; position: absolute; left: -2%; right: -2%; bottom: -6px; height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M1 5 C 20 1, 40 8, 60 4 S 90 2, 99 5' fill='none' stroke='%236f8fe0' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
