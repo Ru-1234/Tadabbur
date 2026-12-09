@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useLocal } from "@/lib/local/storage";
+import { markActive } from "@/lib/local/markActive";
 import { STUDIED_KEY, type StudiedWord } from "@/lib/local/studied";
 import { JOURNAL_KEY, PROMPTS, newId, saveEntry, deleteEntry, type JournalEntry } from "@/lib/local/journal";
 import { SourceChip } from "@/components/SourceChip";
@@ -22,6 +23,7 @@ export function ReflectPanel({ verseKey }: { verseKey: string }) {
 
   function save() {
     if (!text.trim()) return;
+    markActive();
     setJournal((list) =>
       saveEntry(list, {
         id: newId(),

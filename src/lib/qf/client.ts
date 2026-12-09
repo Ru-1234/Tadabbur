@@ -141,3 +141,55 @@ export async function fetchFirstVerseOf(config: QfConfig, kind: "juz" | "ruku", 
   });
   return data.verses?.[0] ?? null;
 }
+
+// ---- Search API (optional: needs the "search" scope on your Quran Foundation app) ----
+
+let searchToken: { value: string; expiresAt: number; env: string } | null = null;
+
+export type SearchResult = { ok: true; verses: { key: string; text: string }[] } | { ok: false; reason: "scope" | "error"; message: string };
+
+function searchBase(config: QfConfig): string {
+  return config.apiBase.replace(/\/content\/api\/v4\/?$/, "/search");
+}
+
+/** Searches translations for an English word or phrase. Results are fetched live and never stored. */
+export async function qfSearch(config: QfConfig, query: string): Promise<SearchResult> {
+  try {
+    if (!searchToken || searchToken.env !== config.env || Date.now() >= searchToken.expiresAt) {
+      const res = await requestToken(config, "search");
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        return body.error === "invalid_scope" || res.status === 400
+          ? { ok: false, reason: "scope", message: "Your Quran Foundation app does not have the search scope." }
+          : { ok: false, reason: "error", message: `Quran Foundation sign-in for search failed (${res.status}).` };
+      }
+      const json = (await res.json()) as { access_token: string; expires_in?: number };
+      searchToken = { value: json.access_token, env: config.env, expiresAt: Date.now() + ((json.expires_in ?? 3600) - 60) * 1000 };
+    }
+    const url = new URL(searchBase(config) + "/api/v1/search");
+    url.search = new URLSearchParams({
+      mode: "quick",
+      query,
+      indexes: "translations",
+      translation_ids: String(config.translationId),
+      versesResultsNumber: "10",
+      highlight: "0",
+    }).toString();
+    const res = await fetch(url, {
+      headers: { "x-auth-token": searchToken.value, "x-client-id": config.clientId, "User-Agent": "Tadabbur/0.1" },
+      next: { revalidate: REVALIDATE_SECONDS },
+    });
+    if (res.status === 401 || res.status === 403) {
+      searchToken = null;
+      return { ok: false, reason: "scope", message: "Your Quran Foundation app is not allowed to use search." };
+    }
+    if (!res.ok) return { ok: false, reason: "error", message: `Quran Foundation search failed (${res.status}).` };
+    const data = (await res.json()) as { result?: { verses?: { key: string | number; name: string; result_type?: string }[] } };
+    const verses = (data.result?.verses ?? [])
+      .filter((v) => /^\d{1,3}:\d{1,3}$/.test(String(v.key)))
+      .map((v) => ({ key: String(v.key), text: v.name.replace(/<[^>]*>/g, "").trim() }));
+    return { ok: true, verses };
+  } catch {
+    return { ok: false, reason: "error", message: "Could not reach Quran Foundation search." };
+  }
+}

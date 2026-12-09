@@ -18,6 +18,11 @@
   --tier-ai: #7a68cf;      /* AI (not used in this version) */
   --warn: #b7791f;
   --ok: #2f8a5b;
+  /* Mastery levels: one blue ramp, light (new) to dark (mastered) */
+  --lvl-new: #dfe6f8;
+  --lvl-learning: #a9bcef;
+  --lvl-familiar: #6f8fe0;
+  --lvl-mastered: #2f4ea6;
 
   --radius: 18px;
   --radius-sm: 10px;
@@ -42,6 +47,10 @@
     --tier-data: #6cc3df;
     --tier-team: #a3afd6;
     --tier-ai: #b3a6f2;
+    --lvl-new: #2c3a6e;
+    --lvl-learning: #4a62b0;
+    --lvl-familiar: #7a96ea;
+    --lvl-mastered: #c3d1ff;
     --shadow: 0 2px 0 rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.3);
   }
 }
@@ -130,3 +139,9 @@ details.more > summary::after { content: "+"; margin-inline-start: auto; font-si
 details.more[open] > summary::after { content: "−"; }
 details.more[open] { padding-bottom: 0.9rem; }
 details.more > summary:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+/* Screen-reader-only text, and a skip link that appears on keyboard focus */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip-link { position: absolute; left: 0.75rem; top: -3rem; z-index: 100; background: var(--cobalt); color: #fff; padding: 0.5rem 0.9rem; border-radius: 999px; font-weight: 800; text-decoration: none; }
+.skip-link:focus { top: 0.6rem; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

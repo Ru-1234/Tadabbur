@@ -19,3 +19,8 @@
 .main { flex: 1; padding-top: 1.75rem; padding-bottom: 3rem; width: 100%; }
 .footer { border-top: 2px dashed var(--periwinkle); padding: 1.25rem 0 2rem; }
 .footer p { margin: 0.3rem 0; }
+.navActive { border-color: var(--cobalt); background: var(--mist); }
+@media (max-width: 720px) {
+  .nav { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 0.2rem; scrollbar-width: thin; }
+  .navLink { flex: none; padding: 0.3rem 0.7rem; }
+}

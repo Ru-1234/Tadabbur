@@ -71,7 +71,13 @@ const BW: Record<string, string> = {
 export function resolveRoot(input: string, index: RootIndex): string[] {
   let text = input.trim();
   if (!text) return [];
-  if (/^[A-Za-z'|>&<}*$\s-]+$/.test(text)) text = [...text.replace(/[\s-]/g, "")].map((c) => BW[c] ?? "").join("");
+  if (/^[A-Za-z'|>&<}*$\s-]+$/.test(text)) {
+    // Buckwalter only if every letter is a Buckwalter letter: "Sbr" yes, "hell" no (e is not one), so an
+    // English word is never silently read as a root.
+    const letters = [...text.replace(/[\s-]/g, "")];
+    if (!letters.every((c) => c in BW)) return [];
+    text = letters.map((c) => BW[c]).join("");
+  }
   if (index[text.replace(/\s/g, "")]) return [text.replace(/\s/g, "")];
   const key = rootKey(text);
   if (key.length < 2) return [];

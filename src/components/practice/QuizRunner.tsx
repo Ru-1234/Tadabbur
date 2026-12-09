@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { QuizQuestion } from "@/lib/quiz";
 import { corpusWordUrl } from "@/lib/sources";
 import { useLocal } from "@/lib/local/storage";
+import { markActive } from "@/lib/local/markActive";
 import { SourceChip } from "@/components/SourceChip";
 import { DoodleStar, Sparkle } from "@/components/Sparkle";
 import styles from "./Practice.module.css";
@@ -70,6 +71,7 @@ export function QuizRunner() {
     setChoice(i);
     const ok = i === q.answer;
     if (ok) setScore((s) => s + 1);
+    markActive();
     setStats((s) => ({ ...s, answered: s.answered + 1, correct: s.correct + (ok ? 1 : 0), sessions: s.sessions + (index === 0 ? 1 : 0) }));
   }
 

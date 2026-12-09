@@ -8,6 +8,7 @@ import { WordPanel } from "./WordPanel";
 import { PracticeRunner } from "@/components/practice/PracticeRunner";
 import { ReflectPanel } from "@/components/journal/ReflectPanel";
 import { useLocal } from "@/lib/local/storage";
+import { markActive } from "@/lib/local/markActive";
 import { recordStudy, STUDIED_KEY, type StudiedWord } from "@/lib/local/studied";
 import styles from "./VerseStudy.module.css";
 
@@ -31,6 +32,7 @@ export function VerseStudy({ verse, words, chapterName, initialWord, initialMode
   const [showGlosses, setShowGlosses] = useState(true);
   const [selected, setSelected] = useState<number | null>(initialWord);
   const [mode, setMode] = useState<Mode>(initialMode);
+  const [practiceWord, setPracticeWord] = useState<number | undefined>(initialMode === "practice" ? initialWord ?? undefined : undefined);
   const mock = verse.origin === "mock";
   const [, setStudied] = useLocal<StudiedWord[]>(STUDIED_KEY, []);
   const current = words.find((w) => w.position === selected) ?? null;
@@ -38,6 +40,7 @@ export function VerseStudy({ verse, words, chapterName, initialWord, initialMode
   // Remember studied words on this device so Practice can bring them back later.
   useEffect(() => {
     if (!current) return;
+    markActive();
     setStudied((list) =>
       recordStudy(list, {
         loc: `${verse.surah}:${verse.verse}:${current.position}`,
@@ -53,14 +56,17 @@ export function VerseStudy({ verse, words, chapterName, initialWord, initialMode
     <>
     <div role="tablist" aria-label="Mode" className={styles.tabs}>
       {MODES.map((m) => (
-        <button key={m.id} role="tab" type="button" aria-selected={mode === m.id} className={styles.tab} onClick={() => setMode(m.id)}>
+        <button key={m.id} role="tab" type="button" aria-selected={mode === m.id} className={styles.tab} onClick={() => {
+            setMode(m.id);
+            if (m.id === "practice") setPracticeWord(undefined);
+          }}>
           {m.label}
         </button>
       ))}
     </div>
     {mode === "practice" ? (
       <section className="card">
-        <PracticeRunner verseKey={verse.key} />
+        <PracticeRunner key={practiceWord ?? 0} verseKey={verse.key} focusWord={practiceWord} />
       </section>
     ) : mode === "reflect" ? (
       <section className="card">
@@ -119,7 +125,18 @@ export function VerseStudy({ verse, words, chapterName, initialWord, initialMode
       </div>
       {current && (
         <div className={styles.panelSlot}>
-          <WordPanel word={current} surah={verse.surah} verse={verse.verse} mock={mock} onClose={() => setSelected(null)} />
+          <WordPanel word={current} surah={verse.surah} verse={verse.verse} mock={mock}
+            onClose={() => setSelected(null)}
+            onPractice={() => {
+              setPracticeWord(current.position);
+              setMode("practice");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            onReflect={() => {
+              setMode("reflect");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
         </div>
       )}
     </section>

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLocal, removeLocal } from "@/lib/local/storage";
+import { BACKUP_KEYS } from "@/lib/local/backup";
 import { JOURNAL_KEY, deleteEntry, searchEntries, toMarkdown, type JournalEntry } from "@/lib/local/journal";
-import { STUDIED_KEY } from "@/lib/local/studied";
 import { EntryCard } from "./ReflectPanel";
 import { SupportNote } from "./SupportNote";
 import { JournalComposer } from "./JournalComposer";
@@ -23,7 +23,6 @@ export function JournalPage() {
   const [journal, setJournal, ready] = useLocal<JournalEntry[]>(JOURNAL_KEY, []);
   const [q, setQ] = useState("");
   const [wipe, setWipe] = useState(false);
-  if (!ready) return null;
   const shown = searchEntries(journal, q);
   const stamp = new Date().toISOString().slice(0, 10);
 
@@ -48,7 +47,7 @@ export function JournalPage() {
         </button>
         {wipe ? (
           <>
-            <span className="small">Delete all reflections and studied words on this device?</span>
+            <span className="small">Delete all reflections, studied words and progress on this device?</span>
             <button type="button" className="btn btn-ghost" onClick={() => setWipe(false)}>
               Cancel
             </button>
@@ -56,8 +55,7 @@ export function JournalPage() {
               type="button"
               className="btn"
               onClick={() => {
-                removeLocal(JOURNAL_KEY);
-                removeLocal(STUDIED_KEY);
+                for (const k of BACKUP_KEYS) removeLocal(k);
                 setWipe(false);
               }}
             >
@@ -70,7 +68,13 @@ export function JournalPage() {
           </button>
         )}
       </div>
-      {journal.length === 0 ? (
+      <p className="small muted">
+        To back up or move everything (reflections, words and progress) to another device, use{" "}
+        <Link href="/progress#backup">Export and import on the Progress page</Link>.
+      </p>
+      {!ready ? (
+        <p className="card muted">Loading the reflections saved in this browser…</p>
+      ) : journal.length === 0 ? (
         <p className="card muted">
           No reflections yet. Write one above, or open an ayah, study a few words, then choose <strong>Reflect</strong>.{" "}
           <Link href="/read/2/153?mode=reflect">Try 2:153</Link>

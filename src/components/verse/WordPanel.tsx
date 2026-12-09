@@ -6,11 +6,12 @@ import { spacedRoot } from "@/lib/morphology/describe";
 import { corpusWordUrl } from "@/lib/sources";
 import { SourceChip } from "@/components/SourceChip";
 import { Sparkle } from "@/components/Sparkle";
+import { Occurrences } from "./Occurrences";
 import styles from "./WordPanel.module.css";
 
-type Props = { word: StudyWord; surah: number; verse: number; mock: boolean; onClose: () => void };
+type Props = { word: StudyWord; surah: number; verse: number; mock: boolean; onClose: () => void; onPractice?: () => void; onReflect?: () => void };
 
-export function WordPanel({ word, surah, verse, mock, onClose }: Props) {
+export function WordPanel({ word, surah, verse, mock, onClose, onPractice, onReflect }: Props) {
   const m = word.morph;
   const loc = `${surah}:${verse}:${word.position}`;
   return (
@@ -51,7 +52,10 @@ export function WordPanel({ word, surah, verse, mock, onClose }: Props) {
       {m ? (
         <>
           <section className={styles.block}>
-            <h3 className={styles.label}>Root</h3>
+            <div className={styles.labelRow}>
+              <h3 className={styles.label}>Root</h3>
+              <SourceChip source="qac" label="Root · Corpus" />
+            </div>
             {m.root ? (
               <>
                 <Link href={`/roots/${encodeURIComponent(m.root)}?from=${loc}`} className={styles.root}>
@@ -73,7 +77,10 @@ export function WordPanel({ word, surah, verse, mock, onClose }: Props) {
           </section>
 
           <section className={styles.block}>
-            <h3 className={styles.label}>Grammar</h3>
+            <div className={styles.labelRow}>
+              <h3 className={styles.label}>Grammar</h3>
+              <SourceChip source="qac" label="Grammar · Corpus" />
+            </div>
             <p className={styles.headline}>{m.grammar.headline}</p>
             {m.grammar.details.length > 0 && (
               <ul className={styles.details}>
@@ -96,8 +103,11 @@ export function WordPanel({ word, surah, verse, mock, onClose }: Props) {
               {m.grammar.raw}
             </details>
           </section>
+          <section className={styles.block} aria-label="Elsewhere in the Quran">
+            <h3 className={styles.label}>Elsewhere in the Quran</h3>
+            <Occurrences key={loc} loc={loc} />
+          </section>
           <div className={styles.chips}>
-            <SourceChip source="qac" />
             <a className="small" href={corpusWordUrl(surah, verse, word.position)} target="_blank" rel="noreferrer">
               Open on corpus.quran.com ↗
             </a>
@@ -107,6 +117,23 @@ export function WordPanel({ word, surah, verse, mock, onClose }: Props) {
         <p className="muted small">
           No morphology could be matched to this word, so none is shown rather than a guess.
         </p>
+      )}
+      {(onPractice || onReflect) && (
+        <section className={styles.block} aria-label="Next steps">
+          <h3 className={styles.label}>Next</h3>
+          <div className={styles.next}>
+            {onPractice && (
+              <button type="button" className="btn btn-primary" onClick={onPractice}>
+                Practise this word
+              </button>
+            )}
+            {onReflect && (
+              <button type="button" className="btn" onClick={onReflect}>
+                Reflect on this ayah
+              </button>
+            )}
+          </div>
+        </section>
       )}
     </aside>
   );

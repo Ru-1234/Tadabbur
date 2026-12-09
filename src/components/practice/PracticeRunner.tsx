@@ -5,7 +5,9 @@ import type { Question } from "@/lib/practice";
 import { isCorrect } from "@/lib/practice";
 import { spacedRoot } from "@/lib/morphology/describe";
 import { useLocal } from "@/lib/local/storage";
-import { recordAnswer, recordStudy, STUDIED_KEY, type StudiedWord } from "@/lib/local/studied";
+import { MASTERY_LABEL, masteryOf, recordAnswer, recordStudy, STUDIED_KEY, type Mastery, type StudiedWord } from "@/lib/local/studied";
+import { markActive } from "@/lib/local/markActive";
+import { readLocal } from "@/lib/local/storage";
 import { SourceChip } from "@/components/SourceChip";
 import { DoodleStar, Sparkle } from "@/components/Sparkle";
 import styles from "./Practice.module.css";
@@ -27,6 +29,7 @@ export function PracticeRunner({ verseKey, focusWord, onDone, compact }: Props) 
   const [choice, setChoice] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [, setStudied] = useLocal<StudiedWord[]>(STUDIED_KEY, []);
+  const [level, setLevel] = useState<{ from: Mastery; to: Mastery } | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -62,18 +65,23 @@ export function PracticeRunner({ verseKey, focusWord, onDone, compact }: Props) 
     const pos = q.type === "meaning-here" ? q.target : q.type === "find-word" ? q.answer : q.answers[0];
     const word = q.words.find((w) => w.position === pos)!;
     const loc = `${q.verseKey}:${pos}`;
-    setStudied((list) => {
-      const withWord = list.some((x) => x.loc === loc)
-        ? list
-        : recordStudy(list, { loc, arabic: word.arabic, gloss: data!.glossByPos[pos] ?? null, root: q.type === "root-pick" ? q.root : null, lemma: null });
-      return recordAnswer(withWord, loc, ok);
-    });
+    const current = readLocal<StudiedWord[]>(STUDIED_KEY, []);
+    const withWord = current.some((x) => x.loc === loc)
+      ? current
+      : recordStudy(current, { loc, arabic: word.arabic, gloss: data!.glossByPos[pos] ?? null, root: q.type === "root-pick" ? q.root : null, lemma: null });
+    const updated = recordAnswer(withWord, loc, ok);
+    const before = withWord.find((x) => x.loc === loc)!;
+    const after = updated.find((x) => x.loc === loc)!;
+    setLevel({ from: masteryOf(before), to: masteryOf(after) });
+    setStudied(updated);
+    markActive();
   }
 
   function next() {
     const n = index + 1;
     setIndex(n);
     setChoice(null);
+    setLevel(null);
     if (n >= data!.questions.length) onDone?.({ correct: score, total: data!.questions.length });
   }
 
@@ -161,6 +169,16 @@ export function PracticeRunner({ verseKey, focusWord, onDone, compact }: Props) 
             {q.type === "root-pick" &&
               (q.answers.length > 1 ? "The highlighted words all share this root." : "The highlighted word is built on this root.")}
           </p>
+          {level && (
+            <p className={`small ${styles.level}`}>
+              This word: <span className={`${styles.badge} ${styles[level.from]}`}>{MASTERY_LABEL[level.from]}</span>
+              {level.from !== level.to && (
+                <>
+                  {" "}→ <span className={`${styles.badge} ${styles[level.to]}`}>{MASTERY_LABEL[level.to]}</span>
+                </>
+              )}
+            </p>
+          )}
           <span className={styles.fbChips}>
             {q.type !== "root-pick" && <SourceChip source="word-gloss" />}
             {q.type === "root-pick" && <SourceChip source="qac" />}

@@ -39,6 +39,13 @@ http.createServer((req, res) => {
     res.writeHead(200, {"content-type":"application/json"});
     return res.end(JSON.stringify({ verses: [{ verse_key: page === 1 ? "1:1" : `2:${(page - 2) * 8 + 1}`, page_number: page }] }));
   }
+  if (url.pathname === "/search/api/v1/search") {
+    // Fake translation search: returns two Al-Baqarah ayat for any query.
+    const q = url.searchParams.get("query") ?? "";
+    res.writeHead(200, {"content-type":"application/json"});
+    return res.end(JSON.stringify({ pagination: { current_page: 1, per_page: 10, total_pages: 1, total_records: 2, next_page: null },
+      result: { navigation: [], verses: [{ result_type: "ayah", key: "2:153", name: `[stub search hit for <em>${q}</em>]` }, { result_type: "ayah", key: "2:155", name: "[stub search hit]" }] } }));
+  }
   if (url.pathname.endsWith("/chapters")) {
     res.writeHead(200, {"content-type":"application/json"});
     return res.end(JSON.stringify({ chapters: [{ id: 1, name_simple: "Al-Fatihah", name_arabic: "الفاتحة", verses_count: 7, pages: [1, 1], bismillah_pre: false }, { id: 2, name_simple: "Al-Baqarah", name_arabic: "البقرة", verses_count: 286, translated_name: { name: "The Cow" }, pages: [2, 49], bismillah_pre: true }] }));

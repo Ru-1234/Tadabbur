@@ -15,3 +15,11 @@
 .details li { margin: 0.1rem 0; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.75rem; }
 .warn { background: color-mix(in srgb, var(--warn) 14%, var(--card)); border: 2px dashed var(--warn); border-radius: var(--radius-sm); padding: 0.5rem 0.7rem; font-size: 0.85rem; }
+.occList { list-style: none; padding: 0; margin: 0 0 0.5rem; display: grid; gap: 0.35rem; }
+.occ { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.15rem 0.6rem; border: 1.5px solid var(--periwinkle); border-radius: var(--radius-sm); text-decoration: none; color: var(--ink); background: var(--card); }
+.occ:hover, .occ:focus-visible { border-color: var(--cobalt); background: var(--mist); }
+.occ :global(.arabic) { font-size: 1.2rem; line-height: 2; }
+.ctx { color: var(--ink-soft); }
+.occWord { background: var(--mist); color: var(--ink); border-radius: 6px; padding: 0 0.2rem; box-shadow: inset 0 -2px 0 var(--cornflower); }
+.labelRow { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.next { display: flex; flex-wrap: wrap; gap: 0.5rem; }

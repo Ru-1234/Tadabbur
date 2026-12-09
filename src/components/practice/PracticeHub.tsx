@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLocal } from "@/lib/local/storage";
-import { dueForReview, STUDIED_KEY, type StudiedWord } from "@/lib/local/studied";
+import { dueForReview, MASTERY_LABEL, masteryOf, STUDIED_KEY, type Mastery, type StudiedWord } from "@/lib/local/studied";
 import { PracticeRunner } from "./PracticeRunner";
 import { QuizRunner, type QuizStats } from "./QuizRunner";
 import { FlowSteps } from "@/components/FlowSteps";
@@ -19,9 +19,13 @@ export function PracticeHub() {
   const [step, setStep] = useState(0);
   const due = useMemo(() => dueForReview(studied), [studied]);
 
-  if (!ready) return null;
+  const levels = useMemo(() => {
+    const c: Record<Mastery, number> = { new: 0, learning: 0, familiar: 0, mastered: 0 };
+    for (const w of studied) c[masteryOf(w)]++;
+    return c;
+  }, [studied]);
 
-  if (session && step < session.length) {
+  if (ready && session && step < session.length) {
     const w = session[step];
     const [s, v, p] = w.loc.split(":").map(Number);
     return (
@@ -75,7 +79,9 @@ export function PracticeHub() {
         <section className="card stack">
           <h2>Review my words</h2>
           {session && <p>Review finished. Well done.</p>}
-          {studied.length === 0 ? (
+          {!ready ? (
+            <p className="muted">Loading the words saved in this browser…</p>
+          ) : studied.length === 0 ? (
             <p className="muted">
               Words you tap while studying an ayah are collected here and come back for review in their own ayah.{" "}
               <Link href="/read/2/153">Start with 2:153</Link>.
@@ -99,6 +105,16 @@ export function PracticeHub() {
                   Review {Math.min(due.length, 8)} words
                 </button>
               )}
+              <p className={styles.levels} aria-label="Words by level">
+                {(Object.keys(levels) as Mastery[]).map((m) => (
+                  <span key={m} className={`${styles.badge} ${styles[m]}`}>
+                    {levels[m]} {MASTERY_LABEL[m]}
+                  </span>
+                ))}
+                <Link href="/progress" className="small">
+                  See my progress →
+                </Link>
+              </p>
               <h3>My words</h3>
               <ul className={styles.wordsList}>
                 {studied
@@ -119,7 +135,10 @@ export function PracticeHub() {
                             <span style={{ width: `${pct}%` }} />
                           </span>
                         </span>
-                        <span className="arabic">{w.arabic}</span>
+                        <span className={styles.wordRight}>
+                          <span className="arabic">{w.arabic}</span>
+                          <span className={`${styles.badge} ${styles[masteryOf(w)]}`}>{MASTERY_LABEL[masteryOf(w)]}</span>
+                        </span>
                       </li>
                     );
                   })}

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLocal } from "@/lib/local/storage";
+import { markActive } from "@/lib/local/markActive";
 import { JOURNAL_KEY, PROMPTS, newId, parseVerseKey, saveEntry, type JournalEntry } from "@/lib/local/journal";
 import { SourceChip } from "@/components/SourceChip";
 import styles from "./Journal.module.css";
@@ -18,6 +19,7 @@ export function JournalComposer() {
 
   function save() {
     if (!text.trim() || invalid) return;
+    markActive();
     setJournal((list) => saveEntry(list, { id: newId(), verseKey: verseKey ?? "", prompt, text, words: [] }));
     setText("");
     setPrompt(null);

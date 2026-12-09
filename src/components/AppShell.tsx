@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { DoodleStar, Sparkle } from "./Sparkle";
+import { NavLinks } from "./NavLinks";
 import styles from "./AppShell.module.css";
 
 const NAV = [
@@ -9,6 +10,7 @@ const NAV = [
   { href: "/roots", label: "Roots" },
   { href: "/search", label: "Search" },
   { href: "/practice", label: "Practice" },
+  { href: "/progress", label: "Progress" },
   { href: "/journal", label: "Journal" },
   { href: "/sources", label: "Sources" },
 ];
@@ -16,9 +18,12 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className={styles.shell}>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <header className={styles.header}>
         <div className={`container ${styles.headerInner}`}>
-          <Link href="/" className={styles.brand}>
+          <Link href="/" className={styles.brand} aria-label="Tadabbur home">
             <DoodleStar size={30} className={styles.brandStar} />
             <span>
               <strong>Tadabbur</strong>
@@ -26,15 +31,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             </span>
           </Link>
           <nav aria-label="Main" className={styles.nav}>
-            {NAV.map((item) => (
-              <Link key={item.href} href={item.href} className={styles.navLink}>
-                {item.label}
-              </Link>
-            ))}
+            <NavLinks items={NAV} className={styles.navLink} activeClassName={styles.navActive} />
           </nav>
         </div>
       </header>
-      <main className={`container ${styles.main}`}>{children}</main>
+      <main id="main" tabIndex={-1} className={`container ${styles.main}`}>{children}</main>
       <footer className={styles.footer}>
         <div className="container small muted">
           <p>

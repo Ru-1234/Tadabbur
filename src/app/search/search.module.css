@@ -19,3 +19,5 @@
 .alt :global(.arabic) { font-size: 1.2rem; }
 .alt:hover { border-color: var(--cobalt); background: var(--mist); }
 .pinned { border-color: var(--cobalt); box-shadow: 0 3px 0 var(--cornflower); }
+.english { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+.english li { line-height: 1.5; }

@@ -18,6 +18,8 @@ describe("resolveRoot", () => {
     expect(resolveRoot("امن", index)).toEqual(["أمن"]);
     expect(resolveRoot("Sbr", index)).toEqual(["صبر"]);
     expect(resolveRoot("xyz", index)).toEqual([]);
+    // English words are not read as Buckwalter: "e" is not a Buckwalter letter.
+    expect(resolveRoot("hell", { هلل: {} } as unknown as RootIndex)).toEqual([]);
   });
 });
 

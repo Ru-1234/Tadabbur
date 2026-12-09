@@ -39,3 +39,14 @@
 .flow { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-weight: 800; }
 .flowStep { border: 2px solid var(--periwinkle); border-radius: 999px; padding: 0.15rem 0.8rem; background: var(--card); text-decoration: none; color: var(--ink); }
 .flowNow { border-color: var(--cobalt); background: var(--mist); }
+
+/* Mastery badges: a swatch from the level ramp plus the level name in text ink */
+.badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.05rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; color: var(--ink); border: 1.5px solid var(--periwinkle); background: var(--card); white-space: nowrap; }
+.badge::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--swatch); box-shadow: 0 0 0 1px var(--periwinkle); }
+.new { --swatch: var(--lvl-new); border-style: dashed; }
+.learning { --swatch: var(--lvl-learning); }
+.familiar { --swatch: var(--lvl-familiar); }
+.mastered { --swatch: var(--lvl-mastered); }
+.level { margin: 0.2rem 0 0; }
+.levels { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.25rem 0; }
+.wordRight { display: flex; flex-direction: column; align-items: flex-end; gap: 0.2rem; }
