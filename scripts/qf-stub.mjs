@@ -28,9 +28,16 @@ http.createServer((req, res) => {
     const [s, from, to] = n === 1 ? [1, 1, 7] : [2, (n - 2) * 8 + 1, Math.min((n - 1) * 8, 286)];
     const surahData = JSON.parse(fs.readFileSync(`${dir}/morphology/${s}.json`));
     const verses = [];
-    for (let v = from; v <= to; v++) verses.push({ verse_key: `${s}:${v}`, verse_number: v, page_number: n, juz_number: 1, text_uthmani: surahData[v].map((w) => w.ar).join(" ") });
+    for (let v = from; v <= to; v++) verses.push({ verse_key: `${s}:${v}`, verse_number: v, page_number: n, juz_number: 1, ruku_number: Math.ceil(n * 1.1), text_uthmani: surahData[v].map((w) => w.ar).join(" ") });
     res.writeHead(200, {"content-type":"application/json"});
     return res.end(JSON.stringify({ verses, pagination: { next_page: null } }));
+  }
+  const div = /\/verses\/by_(juz|ruku)\/(\d+)/.exec(url.pathname);
+  if (div) {
+    // Fake mapping for development only.
+    const page = div[1] === "juz" ? Math.min(604, (+div[2] - 1) * 20 + 2) : Math.min(604, Math.ceil(+div[2] / 1.1));
+    res.writeHead(200, {"content-type":"application/json"});
+    return res.end(JSON.stringify({ verses: [{ verse_key: page === 1 ? "1:1" : `2:${(page - 2) * 8 + 1}`, page_number: page }] }));
   }
   if (url.pathname.endsWith("/chapters")) {
     res.writeHead(200, {"content-type":"application/json"});

@@ -10,7 +10,16 @@ const source = join(root, "data/source/quran-morphology.txt");
 const outDir = join(root, "generated");
 const stamp = join(outDir, ".stamp");
 
-if (existsSync(stamp) && statSync(stamp).mtimeMs > statSync(source).mtimeMs && !process.argv.includes("--force")) {
+// Skip only when every output exists and the stamp is newer than the source
+// data and the code that builds it. A missing file (e.g. stats.json added in a
+// later version) or an edited script always triggers a rebuild.
+const inputs = [source, fileURLToPath(import.meta.url), join(root, "src", "lib", "morphology", "parse.ts")];
+const outputs = [stamp, "roots.json", "verse-counts.json", "stats.json", join("morphology", "1.json"), join("morphology", "114.json")]
+  .map((f) => (f === stamp ? f : join(outDir, f)));
+const upToDate =
+  outputs.every((f) => existsSync(f)) &&
+  inputs.every((f) => !existsSync(f) || statSync(stamp).mtimeMs > statSync(f).mtimeMs);
+if (upToDate && !process.argv.includes("--force")) {
   console.log("morphology: up to date");
   process.exit(0);
 }
@@ -27,5 +36,8 @@ for (const [s, surah] of surahs) {
 }
 writeFileSync(join(outDir, "roots.json"), JSON.stringify(roots));
 writeFileSync(join(outDir, "verse-counts.json"), JSON.stringify(verseCounts));
+const rootedWords = Object.values(roots).reduce((n, r) => n + r.count, 0);
+const segments = readFileSync(source, "utf8").split("\n").filter((l) => /^\d/.test(l)).length;
+writeFileSync(join(outDir, "stats.json"), JSON.stringify({ words, segments, rootedWords, roots: Object.keys(roots).length }));
 writeFileSync(stamp, new Date().toISOString());
 console.log(`morphology: ${surahs.size} surahs, ${words} words, ${Object.keys(roots).length} roots`);
