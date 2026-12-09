@@ -1,6 +1,7 @@
 .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; align-items: end; }
 .field { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; font-weight: 700; }
-.field input[dir="rtl"] { font-family: var(--font-arabic); font-size: 1.2rem; line-height: 1.9; padding-block: 0.05rem; }
+.rootInput { font-size: 1.05rem; }
+.rootInput:dir(rtl) { font-family: var(--font-arabic); font-size: 1.2rem; line-height: 1.9; padding-block: 0.05rem; }
 .examples { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 .summary { font-weight: 800; color: var(--cobalt); margin: 0; }
 .groups { display: grid; gap: 0.75rem; }
@@ -11,3 +12,10 @@
 .hit { display: inline-flex; align-items: baseline; gap: 0.35rem; padding: 0.05rem 0.55rem; border-radius: 999px; border: 1.5px solid var(--periwinkle); text-decoration: none; color: var(--ink); background: var(--card); }
 .hit :global(.arabic) { font-size: 1.15rem; }
 .hit:hover { border-color: var(--cobalt); background: var(--mist); }
+.didYouMean { display: flex; flex-direction: column; gap: 0.6rem; border-style: dashed; }
+.best { display: inline-flex; align-items: center; padding: 0.15rem 0.7rem; line-height: 2.1; vertical-align: middle; border-radius: 999px; background: var(--mist); border: 2px solid var(--cobalt); text-decoration: none; color: var(--ink); }
+.best :global(.arabic) { font-size: 1.35rem; }
+.alt { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.1rem 0.6rem; line-height: 2; border: 1.5px solid var(--periwinkle); border-radius: 999px; text-decoration: none; color: var(--ink); background: var(--card); }
+.alt :global(.arabic) { font-size: 1.2rem; }
+.alt:hover { border-color: var(--cobalt); background: var(--mist); }
+.pinned { border-color: var(--cobalt); box-shadow: 0 3px 0 var(--cornflower); }

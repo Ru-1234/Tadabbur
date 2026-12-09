@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getAllSurahs, getRootIndex } from "@/lib/morphology/store";
 import { spacedRoot } from "@/lib/morphology/describe";
 import { KINDS, ROMAN, resolveRoot, searchMorphology, type Kind } from "@/lib/search/morph";
+import { fuzzyRoots, type RootMatch } from "@/lib/search/fuzzy";
 import { getChapters } from "@/lib/quran";
 import { SourceChip } from "@/components/SourceChip";
 import { Notice } from "@/components/Notice";
@@ -33,18 +34,26 @@ async function RootSearch({ q }: { q: Query }) {
   const form = Number(q.form) >= 1 && Number(q.form) <= 12 ? Number(q.form) : null;
   const surah = Number(q.surah) >= 1 && Number(q.surah) <= 114 ? Number(q.surah) : null;
   const rootText = (q.root ?? "").slice(0, 20);
-  const candidates = rootText ? resolveRoot(rootText, index) : [];
+  const exact = rootText ? resolveRoot(rootText, index) : [];
+  // Not an exact root? Try everyday spellings ("ilm", "sabr") and dictionary forms ("rahman", "العلماء").
+  const fuzzy = rootText && exact.length === 0 ? fuzzyRoots(rootText, index, 12) : [];
+  const candidates = exact.length ? exact : fuzzy.length ? [fuzzy[0].root] : [];
   const asked = Boolean(rootText || form || surah || kind !== "any");
 
   let body: React.ReactNode = null;
   if (rootText && candidates.length === 0) {
-    body = <Notice title="No such root in the Corpus">Check the letters. You can type them in Arabic (ع ل م) or Buckwalter letters (Elm).</Notice>;
-  } else if (candidates.length > 1) {
+    body = (
+      <Notice title="No root found for that spelling">
+        Try another spelling, or type the root letters in Arabic (<bdi>ع ل م</bdi>). Everyday spellings like ilm, sabr or rahma
+        work too.
+      </Notice>
+    );
+  } else if (exact.length > 1) {
     body = (
       <div className="card">
         <p>Those letters match more than one root. Pick one:</p>
         <div className={styles.examples}>
-          {candidates.map((r) => (
+          {exact.map((r) => (
             <Link key={r} className="pill" href={searchHref({ ...q, root: r })}>
               <span className="arabic">{spacedRoot(r)}</span>
             </Link>
@@ -55,7 +64,12 @@ async function RootSearch({ q }: { q: Query }) {
   } else if (asked && !rootText && !surah && kind === "any") {
     body = <Notice title="Narrow it down a little">A verb form alone matches thousands of words. Add a word type, a root or a surah.</Notice>;
   } else if (asked) {
-    body = <Results result={searchMorphology(await getAllSurahs(), { roots: candidates, form, kind, surah })} />;
+    body = (
+      <>
+        {fuzzy.length > 0 && <DidYouMean typed={rootText} matches={fuzzy} q={q} />}
+        <Results result={searchMorphology(await getAllSurahs(), { roots: candidates, form, kind, surah })} pin={fuzzy[0]?.via ?? null} />
+      </>
+    );
   }
 
   return (
@@ -67,8 +81,8 @@ async function RootSearch({ q }: { q: Query }) {
         </p>
         <form className={styles.form} action="/search" method="get">
           <label className={styles.field}>
-            Root letters
-            <input name="root" defaultValue={rootText} placeholder="ع ل م" dir="rtl" lang="ar" autoComplete="off" />
+            Root or word
+            <input name="root" defaultValue={rootText} placeholder="ع ل م · ilm · sabr" dir="auto" className={styles.rootInput} autoComplete="off" />
           </label>
           <label className={styles.field}>
             Verb form
@@ -120,7 +134,9 @@ async function RootSearch({ q }: { q: Query }) {
   );
 }
 
-function Results({ result }: { result: ReturnType<typeof searchMorphology> }) {
+function Results({ result, pin = null }: { result: ReturnType<typeof searchMorphology>; pin?: string | null }) {
+  // The dictionary form that matched the typed word goes first; the rest keep their frequency order.
+  const groups = pin ? [...result.groups].sort((a, b) => Number(b.lemma === pin) - Number(a.lemma === pin)) : result.groups;
   if (result.total === 0) return <Notice title="No words found">Nothing in the Corpus matches all of these at once.</Notice>;
   return (
     <section className="stack" aria-label="Results">
@@ -129,10 +145,11 @@ function Results({ result }: { result: ReturnType<typeof searchMorphology> }) {
         forms
       </p>
       <div className={styles.groups}>
-        {result.groups.slice(0, GROUPS_SHOWN).map((g) => (
-          <article key={`${g.lemma}|${g.form}`} className={`card ${styles.group}`}>
+        {groups.slice(0, GROUPS_SHOWN).map((g) => (
+          <article key={`${g.lemma}|${g.form}`} className={`card ${styles.group} ${g.lemma === pin ? styles.pinned : ""}`}>
             <div className={styles.groupHead}>
               <span className={`arabic ${styles.lemma}`}>{g.lemma}</span>
+              {g.lemma === pin && <span className="pill small">Matches what you typed</span>}
               <span className="small">
                 <strong>{g.count}</strong>× · {g.label}
                 {g.form ? ` · Form ${ROMAN[g.form]}` : ""}
@@ -162,6 +179,53 @@ function Results({ result }: { result: ReturnType<typeof searchMorphology> }) {
       </div>
       {result.groups.length > GROUPS_SHOWN && (
         <p className="small muted">Showing the {GROUPS_SHOWN} most frequent forms. Add a root, form or surah to narrow the list.</p>
+      )}
+    </section>
+  );
+}
+
+function MatchChip({ m, q }: { m: RootMatch; q: Query }) {
+  return (
+    <Link className={styles.alt} href={searchHref({ ...q, root: m.root })}>
+      <bdi className="arabic">{spacedRoot(m.root)}</bdi>
+      <span className="small muted">
+        {m.count}×{m.via ? <> · as <bdi className="arabic">{m.via}</bdi></> : null}
+      </span>
+    </Link>
+  );
+}
+
+/** Shown when the typed text was not an exact root: the best guess first, then the other candidates. */
+function DidYouMean({ typed, matches, q }: { typed: string; matches: RootMatch[]; q: Query }) {
+  const [best, ...rest] = matches;
+  const same = rest.filter((m) => m.cost === 0);
+  const close = rest.filter((m) => m.cost > 0);
+  return (
+    <section className={`card ${styles.didYouMean}`} aria-label="Matching roots">
+      <p style={{ margin: 0 }}>
+        No root is spelled exactly &ldquo;{typed}&rdquo;. Showing the best match:{" "}
+        <Link href={`/roots/${encodeURIComponent(best.root)}`} className={styles.best}>
+          <bdi className="arabic">{spacedRoot(best.root)}</bdi>
+        </Link>{" "}
+        <span className="small muted">
+          ({best.count} words{best.via ? <>, matched through <bdi className="arabic">{best.via}</bdi></> : null})
+        </span>
+      </p>
+      {same.length > 0 && (
+        <div className={styles.examples}>
+          <span className="small">Also spelled this way:</span>
+          {same.map((m) => (
+            <MatchChip key={m.root} m={m} q={q} />
+          ))}
+        </div>
+      )}
+      {close.length > 0 && (
+        <div className={styles.examples}>
+          <span className="small muted">Close spellings:</span>
+          {close.map((m) => (
+            <MatchChip key={m.root} m={m} q={q} />
+          ))}
+        </div>
       )}
     </section>
   );
