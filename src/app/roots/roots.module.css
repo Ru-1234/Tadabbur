@@ -14,6 +14,8 @@
 .occ:hover { border-color: var(--cobalt); background: var(--mist); }
 .current { border-color: var(--cobalt); background: var(--mist); box-shadow: 0 2px 0 var(--cornflower); }
 .rootGrid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.6rem; }
-.rootCard { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--ink); padding: 0.6rem; }
-.rootCard :global(.arabic) { font-size: 1.6rem; }
+.rootCard { display: flex; flex-direction: column; align-items: center; gap: 0.1rem; text-decoration: none; color: var(--ink); padding: 0.6rem; }
+.rootLink { text-decoration: none; color: var(--ink); }
+.method ul { margin: 0.25rem 0 0.75rem; padding-inline-start: 1.1rem; display: grid; gap: 0.35rem; }
+.rootCard :global(.arabic) { font-size: 1.6rem; line-height: 2; }
 .rootCard:hover { border-color: var(--cobalt); transform: rotate(-1deg); }

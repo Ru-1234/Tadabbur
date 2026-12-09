@@ -4,6 +4,7 @@ import { getRootGlosses, getRootLemmas } from "@/lib/rootData";
 import { groupByGloss } from "@/lib/glossGroups";
 import { spacedRoot } from "@/lib/morphology/describe";
 import { SourceChip } from "@/components/SourceChip";
+import { corpusRootUrl } from "@/lib/text/buckwalter";
 import { Sparkle } from "@/components/Sparkle";
 import styles from "../roots.module.css";
 
@@ -42,6 +43,13 @@ export default async function RootPage({ params, searchParams }: Params) {
         <p>
           <strong>{total}</strong> occurrences in the Quran, as <strong>{lemmas.length}</strong>{" "}
           {lemmas.length === 1 ? "word form" : "different word forms"}.
+        </p>
+        <p className="small muted">
+          Counted as words (not segments) whose stem has this root in the Corpus data.{" "}
+          <Link href="/roots">How counts are made</Link> ·{" "}
+          <a href={corpusRootUrl(root)} target="_blank" rel="noreferrer">
+            Compare on corpus.quran.com ↗
+          </a>
         </p>
         <p className={styles.reminder}>
           <Sparkle size={14} filled /> These words share root letters. That does not make them mean the same thing:

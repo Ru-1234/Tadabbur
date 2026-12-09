@@ -1,22 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Fragment } from "react";
-import { getChapters, getMushafPage, MUSHAF_PAGES } from "@/lib/quran";
-import { arabicDigits } from "@/lib/text/numerals";
+import { getChapters, getMushafPage, JUZ_COUNT, MUSHAF_PAGES, RUKU_COUNT } from "@/lib/quran";
 import { SetupNotice, Notice } from "@/components/Notice";
 import { SourceChip } from "@/components/SourceChip";
-import { DoodleStar } from "@/components/Sparkle";
-import { PageJump } from "./PageJump";
+import { MushafSheet } from "@/components/mushaf/MushafSheet";
+import { MushafControls } from "@/components/mushaf/MushafControls";
 import styles from "../mushaf.module.css";
 
-type Params = { params: Promise<{ page: string }> };
+type Params = { params: Promise<{ page: string }>; searchParams: Promise<{ ayah?: string }> };
 
 export async function generateMetadata({ params }: Params) {
   return { title: `Mushaf page ${(await params).page}` };
 }
 
-export default async function MushafPage({ params }: Params) {
+export default async function MushafPage({ params, searchParams }: Params) {
   const page = Number((await params).page);
+  const highlight = (await searchParams).ayah ?? null;
   if (!Number.isInteger(page) || page < 1 || page > MUSHAF_PAGES) notFound();
   const [result, chapters] = await Promise.all([getMushafPage(page), getChapters()]);
 
@@ -53,45 +52,22 @@ export default async function MushafPage({ params }: Params) {
     );
   }
 
-  const name = (s: number) => chapters.find((c) => c.id === s);
-
   return (
     <div className="stack">
       {nav}
-      <article className={styles.paper} aria-label={`Mushaf page ${page}`}>
-        <DoodleStar size={22} className={`${styles.corner} ${styles.cornerTR}`} />
-        <DoodleStar size={22} className={`${styles.corner} ${styles.cornerBL}`} />
-        <div className={`arabic ${styles.text}`} dir="rtl" lang="ar">
-          {result.ayat.map((a) => {
-            const ch = name(a.surah);
-            return (
-              <Fragment key={`${a.surah}:${a.verse}`}>
-                {a.verse === 1 && (
-                  <span className={styles.surahHead}>
-                    <span className={styles.surahBand}>
-                      <span className={styles.surahAr}>{ch?.nameArabic ?? `سورة ${arabicDigits(a.surah)}`}</span>
-                      <span className={styles.surahEn} dir="ltr">
-                        {a.surah}. {ch?.nameSimple}
-                      </span>
-                    </span>
-                    {result.basmala && a.surah !== 1 && a.surah !== 9 && <span className={styles.basmala}>{result.basmala}</span>}
-                  </span>
-                )}
-                <Link href={`/read/${a.surah}/${a.verse}`} className={styles.ayah} title={`Study ${a.surah}:${a.verse}`}>
-                  {a.text}
-                  <span className={styles.marker} aria-label={`Ayah ${a.verse}`}>
-                    {arabicDigits(a.verse)}
-                  </span>
-                </Link>{" "}
-              </Fragment>
-            );
-          })}
-        </div>
-      </article>
+      <MushafControls
+        page={page}
+        firstVerseKey={result.ayat[0] ? `${result.ayat[0].surah}:${result.ayat[0].verse}` : null}
+        rukus={[...new Set(result.ayat.map((a) => a.ruku).filter((r): r is number => r !== null))]}
+        juz={result.juz}
+        maxPage={MUSHAF_PAGES}
+        juzCount={JUZ_COUNT}
+        rukuCount={RUKU_COUNT}
+      />
+      <MushafSheet result={result} chapters={chapters} highlight={highlight} />
       <div className={styles.footer}>
         <SourceChip source="quran-text" />
         <span className="small muted">Tap any ayah to study it word by word.</span>
-        <PageJump page={page} max={MUSHAF_PAGES} />
       </div>
       {nav}
     </div>

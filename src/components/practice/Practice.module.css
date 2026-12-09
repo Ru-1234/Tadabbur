@@ -30,3 +30,12 @@
 .wordItem :global(.arabic) { font-size: 1.5rem; }
 .meter { height: 0.4rem; border-radius: 999px; background: var(--mist); overflow: hidden; margin-top: 0.3rem; }
 .meter span { display: block; height: 100%; background: var(--cornflower); }
+.quizWords { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+.quizWord { display: inline-flex; flex-direction: column; align-items: center; border: 2px solid var(--cobalt); background: var(--mist); border-radius: 16px; padding: 0.2rem 1rem 0.4rem; }
+.quizWord :global(.arabic) { display: block; font-size: 2.3rem; line-height: 2.2; padding-bottom: 0.2em; }
+.option :global(.arabic) { font-size: 1.4rem; letter-spacing: 0.1em; }
+.sections { display: grid; gap: 1.25rem; }
+.sectionHead { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; }
+.flow { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-weight: 800; }
+.flowStep { border: 2px solid var(--periwinkle); border-radius: 999px; padding: 0.15rem 0.8rem; background: var(--card); text-decoration: none; color: var(--ink); }
+.flowNow { border-color: var(--cobalt); background: var(--mist); }

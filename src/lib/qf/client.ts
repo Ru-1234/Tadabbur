@@ -123,7 +123,7 @@ export async function fetchPageVerses(config: QfConfig, page: number): Promise<Q
   const verses: QfVerse[] = [];
   for (let p = 1; p <= 5; p++) {
     const data = await qfGet<{ verses: QfVerse[]; pagination?: { next_page: number | null } }>(config, `/verses/by_page/${page}`, {
-      fields: "text_uthmani",
+      fields: "text_uthmani,juz_number,ruku_number",
       per_page: "50",
       page: String(p),
     });
@@ -131,4 +131,13 @@ export async function fetchPageVerses(config: QfConfig, page: number): Promise<Q
     if (!data.pagination?.next_page) break;
   }
   return verses;
+}
+
+/** First verse of a juz (1-30) or ruku (1-558), with its mushaf page. */
+export async function fetchFirstVerseOf(config: QfConfig, kind: "juz" | "ruku", n: number): Promise<QfVerse | null> {
+  const data = await qfGet<{ verses: QfVerse[] }>(config, `/verses/by_${kind}/${n}`, {
+    fields: "page_number,juz_number,ruku_number",
+    per_page: "1",
+  });
+  return data.verses?.[0] ?? null;
 }

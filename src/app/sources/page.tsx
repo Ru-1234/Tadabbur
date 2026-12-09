@@ -47,8 +47,8 @@ export default function SourcesPage() {
         })}
       </div>
 
-      <section className="card">
-        <h2>What Tadabbur deliberately does not do</h2>
+      <details className="more">
+        <summary>What Tadabbur deliberately does not do</summary>
         <ul>
           {NOT_DONE.map((x) => (
             <li key={x}>{x}</li>
@@ -58,16 +58,16 @@ export default function SourcesPage() {
           Tadabbur has not been reviewed by a scholar. It only arranges and links material from the sources above, and
           translates grammar tags into plain English.
         </p>
-      </section>
+      </details>
 
-      <section className="card">
-        <h2>Your privacy</h2>
+      <details className="more">
+        <summary>Your privacy</summary>
         <p>
           Studied words, practice history and reflections are stored in your browser&apos;s local storage. The server
           only receives verse references (for example <code>2:153</code>) to fetch public content. There is no account,
           no analytics and no AI processing of what you write.
         </p>
-      </section>
+      </details>
     </div>
   );
 }

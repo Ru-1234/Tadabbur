@@ -121,3 +121,12 @@ textarea { min-height: 9rem; resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Collapsible "read more" panel, closed by default. */
+details.more { border: 2px dashed var(--periwinkle); border-radius: var(--radius-sm); background: var(--card); padding: 0.2rem 1rem; }
+details.more > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0; font-weight: 800; color: var(--cobalt); }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: "+"; margin-inline-start: auto; font-size: 1.3rem; line-height: 1; }
+details.more[open] > summary::after { content: "−"; }
+details.more[open] { padding-bottom: 0.9rem; }
+details.more > summary:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }

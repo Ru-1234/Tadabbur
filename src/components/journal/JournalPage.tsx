@@ -7,6 +7,9 @@ import { JOURNAL_KEY, deleteEntry, searchEntries, toMarkdown, type JournalEntry 
 import { STUDIED_KEY } from "@/lib/local/studied";
 import { EntryCard } from "./ReflectPanel";
 import { SupportNote } from "./SupportNote";
+import { JournalComposer } from "./JournalComposer";
+import { PrivacyPanel } from "./PrivacyPanel";
+import { FlowSteps } from "@/components/FlowSteps";
 import styles from "./Journal.module.css";
 
 function download(name: string, body: string, type: string) {
@@ -26,11 +29,15 @@ export function JournalPage() {
 
   return (
     <div className="stack">
+      <FlowSteps current="reflect" />
       <h1 className="doodle-title">Journal</h1>
       <p className="muted">
-        Your reflections live only in this browser. No account, no server, no AI reads them. If you clear your browser
-        data they are gone, so export them from time to time.
+        A private place to reflect on what you learned. Write here, or from the Reflect tab of any ayah to attach the
+        words you studied.
       </p>
+      <PrivacyPanel />
+      <JournalComposer />
+      <h2>Your reflections</h2>
       <div className={styles.toolbar}>
         <input type="search" placeholder="Search reflections" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search reflections" />
         <button type="button" className="btn" disabled={!journal.length} onClick={() => download(`tadabbur-${stamp}.md`, toMarkdown(journal), "text/markdown")}>
@@ -65,7 +72,7 @@ export function JournalPage() {
       </div>
       {journal.length === 0 ? (
         <p className="card muted">
-          No reflections yet. Open an ayah, study a few words, then choose <strong>Reflect</strong>.{" "}
+          No reflections yet. Write one above, or open an ayah, study a few words, then choose <strong>Reflect</strong>.{" "}
           <Link href="/read/2/153?mode=reflect">Try 2:153</Link>
         </p>
       ) : (

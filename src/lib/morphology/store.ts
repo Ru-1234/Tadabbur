@@ -40,3 +40,15 @@ export function getRootIndex(): Promise<RootIndex> {
 export function getVerseCounts(): Promise<number[]> {
   return (countsPromise ??= readJson<number[]>("verse-counts.json"));
 }
+
+export interface CorpusStats {
+  words: number;
+  segments: number;
+  rootedWords: number;
+  roots: number;
+}
+
+let statsPromise: Promise<CorpusStats> | null = null;
+export function getCorpusStats(): Promise<CorpusStats> {
+  return (statsPromise ??= readJson<CorpusStats>("stats.json"));
+}

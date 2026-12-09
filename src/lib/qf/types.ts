@@ -17,6 +17,7 @@ export interface QfVerse {
   verse_key: string;
   page_number?: number;
   juz_number?: number;
+  ruku_number?: number;
   verse_number: number;
   text_uthmani?: string;
   words?: QfWord[];

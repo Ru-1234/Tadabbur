@@ -116,11 +116,14 @@ export function EntryCard({ entry, onDelete, showVerse }: { entry: JournalEntry;
     <article className={`card ${styles.entry}`}>
       <header className={styles.entryHead}>
         <span className="small muted">
-          {showVerse && (
-            <a href={`/read/${entry.verseKey.replace(":", "/")}`} className={styles.verseLink}>
-              {entry.verseKey}
-            </a>
-          )}{" "}
+          {showVerse &&
+            (entry.verseKey ? (
+              <a href={`/read/${entry.verseKey.replace(":", "/")}`} className={styles.verseLink}>
+                {entry.verseKey}
+              </a>
+            ) : (
+              <span className={styles.verseLink}>General</span>
+            ))}{" "}
           {new Date(entry.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
         </span>
         {confirming ? (

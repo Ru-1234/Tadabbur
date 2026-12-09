@@ -2,6 +2,7 @@
 
 export interface JournalEntry {
   id: string;
+  /** "surah:verse", or "" for a general reflection not tied to one ayah. */
   verseKey: string;
   /** Words the user chose to attach, as studied. */
   words: { loc: string; arabic: string; gloss: string | null }[];
@@ -41,7 +42,7 @@ export function deleteEntry(list: JournalEntry[], id: string): JournalEntry[] {
 export function toMarkdown(list: JournalEntry[]): string {
   const lines = ["# My Tadabbur reflections", ""];
   for (const e of [...list].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
-    lines.push(`## ${e.verseKey} · ${e.createdAt.slice(0, 10)}`, "");
+    lines.push(`## ${e.verseKey || "General"} · ${e.createdAt.slice(0, 10)}`, "");
     if (e.words.length) lines.push(`Words: ${e.words.map((w) => `${w.arabic}${w.gloss ? ` (${w.gloss})` : ""}`).join(", ")}`, "");
     if (e.prompt) lines.push(`> ${e.prompt}`, "");
     lines.push(e.text.trim(), "");
@@ -58,4 +59,12 @@ export function searchEntries(list: JournalEntry[], q: string): JournalEntry[] {
       e.verseKey.includes(needle) ||
       e.words.some((w) => w.arabic.includes(q.trim()) || w.gloss?.toLowerCase().includes(needle)),
   );
+}
+
+/** Accepts "2:153" (also "2 153" or "2.153"); returns the normalised key or null. Empty input means a general note. */
+export function parseVerseKey(input: string): string | null {
+  const m = /^\s*(\d{1,3})\s*[:.\s]\s*(\d{1,3})\s*$/.exec(input);
+  if (!m) return null;
+  const [s, v] = [Number(m[1]), Number(m[2])];
+  return s >= 1 && s <= 114 && v >= 1 ? `${s}:${v}` : null;
 }

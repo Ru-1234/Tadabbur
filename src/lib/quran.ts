@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { getDataMode, surahAvailable } from "./qf/config";
-import { fetchAyahTranslation, fetchChapters, fetchPageVerses, fetchTranslationResources, fetchVerse, QfError } from "./qf/client";
+import { fetchAyahTranslation, fetchChapters, fetchFirstVerseOf, fetchPageVerses, fetchTranslationResources, fetchVerse, QfError } from "./qf/client";
 import { stripTranslationHtml } from "./qf/normalize";
 import type { QfConfig } from "./qf/config";
 import { normalizeVerse } from "./qf/normalize";
@@ -125,7 +125,11 @@ export interface MushafAyah {
   surah: number;
   verse: number;
   text: string;
+  ruku: number | null;
 }
+
+export const JUZ_COUNT = 30;
+export const RUKU_COUNT = 558;
 
 export type PageResult =
   | { ok: true; page: number; juz: number | null; ayat: MushafAyah[]; basmala: string | null }
@@ -144,7 +148,7 @@ export const getMushafPage = cache(async (page: number): Promise<PageResult> => 
     }
     const ayat = verses.map((v) => {
       const [surah, verse] = v.verse_key.split(":").map(Number);
-      return { surah, verse, text: v.text_uthmani ?? "" };
+      return { surah, verse, text: v.text_uthmani ?? "", ruku: v.ruku_number ?? null };
     });
     const needsBasmala = ayat.some((a) => a.verse === 1 && a.surah !== 1 && a.surah !== 9);
     let basmala: string | null = null;
@@ -157,3 +161,16 @@ export const getMushafPage = cache(async (page: number): Promise<PageResult> => 
     return { ok: false, reason: "error", message: err instanceof QfError ? err.message : "Could not reach the Quran Foundation API." };
   }
 });
+
+/** Where a juz (parah) or ruku starts: its mushaf page and first ayah. */
+export async function locateDivision(kind: "juz" | "ruku", n: number): Promise<{ page: number; verseKey: string } | { error: string }> {
+  const mode = getDataMode();
+  if (mode.kind !== "live") return { error: "Finding a parah or ruku needs the Quran Foundation API." };
+  try {
+    const v = await fetchFirstVerseOf(mode.config, kind, n);
+    if (!v?.page_number) return { error: `No ayat were returned for ${kind} ${n}.` };
+    return { page: v.page_number, verseKey: v.verse_key };
+  } catch (err) {
+    return { error: err instanceof QfError ? err.message : "Could not reach the Quran Foundation API." };
+  }
+}

@@ -17,3 +17,5 @@
 .verseLink { font-weight: 800; }
 .toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
 .toolbar input { max-width: 18rem; }
+.privacy ul { margin: 0; padding-inline-start: 1.1rem; display: grid; gap: 0.35rem; }
+.privacy { border-style: dashed; }
