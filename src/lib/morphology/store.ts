@@ -52,3 +52,9 @@ let statsPromise: Promise<CorpusStats> | null = null;
 export function getCorpusStats(): Promise<CorpusStats> {
   return (statsPromise ??= readJson<CorpusStats>("stats.json"));
 }
+
+/** All 114 surahs, for whole-Quran searches. Loaded once per server instance (about 17 MB of JSON). */
+let allPromise: Promise<[number, SurahMorphology][]> | null = null;
+export function getAllSurahs(): Promise<[number, SurahMorphology][]> {
+  return (allPromise ??= Promise.all(Array.from({ length: 114 }, async (_, i) => [i + 1, await getSurahMorphology(i + 1)] as [number, SurahMorphology])));
+}
