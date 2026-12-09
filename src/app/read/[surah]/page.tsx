@@ -22,6 +22,13 @@ export default async function SurahPage({ params }: { params: Promise<{ surah: s
         {chapter.nameArabic && <span className="arabic">{chapter.nameArabic}</span>}
       </h1>
       <p className="muted">{chapter.versesCount} ayat. Choose one to study.</p>
+      {chapter.startPage && (
+        <p>
+          <Link className="btn" href={`/mushaf/${chapter.startPage}`}>
+            Read in the Mushaf from page {chapter.startPage}
+          </Link>
+        </p>
+      )}
       <ol className={styles.verses}>
         {Array.from({ length: chapter.versesCount }, (_, i) => i + 1).map((v) => (
           <li key={v}>

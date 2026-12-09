@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { getDataMode, surahAvailable } from "./qf/config";
-import { fetchAyahTranslation, fetchChapters, fetchTranslationResources, fetchVerse, QfError } from "./qf/client";
+import { fetchAyahTranslation, fetchChapters, fetchPageVerses, fetchTranslationResources, fetchVerse, QfError } from "./qf/client";
 import { stripTranslationHtml } from "./qf/normalize";
 import type { QfConfig } from "./qf/config";
 import { normalizeVerse } from "./qf/normalize";
@@ -66,6 +66,8 @@ export const getChapters = cache(async (): Promise<ChapterInfo[]> => {
     nameArabic: null,
     translatedName: null,
     versesCount: n,
+    startPage: null as number | null,
+    bismillahPre: i + 1 !== 1 && i + 1 !== 9,
   }));
   const mode = getDataMode();
   if (mode.kind !== "live") return fallback;
@@ -74,7 +76,15 @@ export const getChapters = cache(async (): Promise<ChapterInfo[]> => {
     return fallback.map((f) => {
       const c = chapters.find((x) => x.id === f.id);
       return c
-        ? { id: c.id, nameSimple: c.name_simple, nameArabic: c.name_arabic, translatedName: c.translated_name?.name ?? null, versesCount: f.versesCount }
+        ? {
+            id: c.id,
+            nameSimple: c.name_simple,
+            nameArabic: c.name_arabic,
+            translatedName: c.translated_name?.name ?? null,
+            versesCount: f.versesCount,
+            startPage: c.pages?.[0] ?? null,
+            bismillahPre: c.bismillah_pre ?? f.bismillahPre,
+          }
         : f;
     });
   } catch {
@@ -108,3 +118,42 @@ async function fallbackTranslation(config: QfConfig, key: string): Promise<Verse
     return null;
   }
 }
+
+export const MUSHAF_PAGES = 604;
+
+export interface MushafAyah {
+  surah: number;
+  verse: number;
+  text: string;
+}
+
+export type PageResult =
+  | { ok: true; page: number; juz: number | null; ayat: MushafAyah[]; basmala: string | null }
+  | { ok: false; reason: "unconfigured" | "mock" | "error"; message: string };
+
+/** One mushaf page of Quran text from the Quran Foundation API. The basmala comes from 1:1 of the same source. */
+export const getMushafPage = cache(async (page: number): Promise<PageResult> => {
+  const mode = getDataMode();
+  if (mode.kind === "unconfigured") return { ok: false, reason: "unconfigured", message: "Quran Foundation API credentials are not set." };
+  if (mode.kind === "mock") return { ok: false, reason: "mock", message: "The Mushaf view needs the Quran Foundation API: mock mode has no page layout." };
+  try {
+    const verses = await fetchPageVerses(mode.config, page);
+    if (!verses.length) {
+      const hint = mode.config.env === "prelive" ? " The prelive API only covers Al-Fatihah and Al-Baqarah (pages 1 to 49)." : "";
+      return { ok: false, reason: "error", message: `No verses were returned for page ${page}.${hint}` };
+    }
+    const ayat = verses.map((v) => {
+      const [surah, verse] = v.verse_key.split(":").map(Number);
+      return { surah, verse, text: v.text_uthmani ?? "" };
+    });
+    const needsBasmala = ayat.some((a) => a.verse === 1 && a.surah !== 1 && a.surah !== 9);
+    let basmala: string | null = null;
+    if (needsBasmala) {
+      const first = await fetchVerse(mode.config, "1:1");
+      basmala = first.text_uthmani ?? null;
+    }
+    return { ok: true, page, juz: verses[0].juz_number ?? null, ayat, basmala };
+  } catch (err) {
+    return { ok: false, reason: "error", message: err instanceof QfError ? err.message : "Could not reach the Quran Foundation API." };
+  }
+});

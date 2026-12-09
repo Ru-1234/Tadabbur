@@ -15,6 +15,8 @@ export interface QfTranslation {
 
 export interface QfVerse {
   verse_key: string;
+  page_number?: number;
+  juz_number?: number;
   verse_number: number;
   text_uthmani?: string;
   words?: QfWord[];
@@ -23,6 +25,8 @@ export interface QfVerse {
 
 export interface QfChapter {
   id: number;
+  bismillah_pre?: boolean;
+  pages?: number[];
   name_simple: string;
   name_arabic: string;
   verses_count: number;
@@ -47,4 +51,7 @@ export interface ChapterInfo {
   nameArabic: string | null;
   translatedName: string | null;
   versesCount: number;
+  /** Mushaf page where the surah starts (Madani, 604 pages), when known. */
+  startPage: number | null;
+  bismillahPre: boolean;
 }

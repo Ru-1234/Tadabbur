@@ -117,3 +117,18 @@ export async function fetchAyahTranslation(config: QfConfig, resourceId: number,
   });
   return data.translations?.[0] ?? null;
 }
+
+/** All verses on one page of the Madani mushaf (604 pages), in order. */
+export async function fetchPageVerses(config: QfConfig, page: number): Promise<QfVerse[]> {
+  const verses: QfVerse[] = [];
+  for (let p = 1; p <= 5; p++) {
+    const data = await qfGet<{ verses: QfVerse[]; pagination?: { next_page: number | null } }>(config, `/verses/by_page/${page}`, {
+      fields: "text_uthmani",
+      per_page: "50",
+      page: String(p),
+    });
+    verses.push(...(data.verses ?? []));
+    if (!data.pagination?.next_page) break;
+  }
+  return verses;
+}

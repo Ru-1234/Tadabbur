@@ -4,7 +4,8 @@ import { DoodleStar, Sparkle } from "./Sparkle";
 import styles from "./AppShell.module.css";
 
 const NAV = [
-  { href: "/read", label: "Read" },
+  { href: "/read", label: "Study" },
+  { href: "/mushaf/1", label: "Mushaf" },
   { href: "/roots", label: "Roots" },
   { href: "/practice", label: "Practice" },
   { href: "/journal", label: "Journal" },
