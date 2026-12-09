@@ -39,7 +39,7 @@ export default async function RootsIndex() {
               <br />
               <span className="muted">{Object.keys(r.lemmas).length} forms</span>
             </span>
-            <a className="small" href={corpusRootUrl(r.root)} target="_blank" rel="noreferrer">
+            <a className="small tap" href={corpusRootUrl(r.root)} target="_blank" rel="noreferrer">
               Corpus ↗
             </a>
           </li>

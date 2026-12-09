@@ -28,7 +28,7 @@ export default async function VersePage({ params, searchParams }: Params) {
 
   const header = (
     <nav aria-label="Verse navigation" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
-      <Link href={`/read/${surah}`} className="small">
+      <Link href={`/read/${surah}`} className="small tap">
         ← {chapter.nameSimple}
       </Link>
       <span style={{ display: "flex", gap: "0.5rem" }}>

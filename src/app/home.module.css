@@ -1,7 +1,7 @@
 .home { display: grid; gap: 2.5rem; }
 .hero { position: relative; text-align: center; padding: 1.5rem 1rem 0; }
 .title { font-size: clamp(1.9rem, 4.5vw, 3rem); max-width: 18ch; margin: 0.5rem auto 0.75rem; }
-.lead { font-size: 1.1rem; color: var(--ink-soft); max-width: 46ch; margin: 0 auto 1.5rem; }
+.lead { font-size: 1.1rem; color: var(--ink-soft); max-width: 46ch; margin-inline: auto; margin-bottom: 1.5rem; }
 .actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
 .starA { position: absolute; top: 0.5rem; left: 8%; color: var(--cobalt); transform: rotate(-14deg); }
 .starB { position: absolute; top: 3.5rem; right: 12%; color: var(--cornflower); }
@@ -16,4 +16,4 @@
   background: var(--mist);
 }
 .flow { display: flex; justify-content: center; margin-top: 1.25rem; }
-.mushafFoot { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; max-width: 760px; margin: 0 auto; width: 100%; }
+.mushafFoot { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; max-width: 760px; margin-inline: auto; width: 100%; }

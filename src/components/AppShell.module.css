@@ -9,18 +9,26 @@
 .brand { display: flex; align-items: center; gap: 0.55rem; text-decoration: none; color: var(--ink); font-size: 1.25rem; }
 .brand strong { letter-spacing: 0.01em; }
 .brandStar { color: var(--cobalt); transform: rotate(-12deg); }
-.brandArabic { margin-inline-start: 0.5rem; color: var(--ink-soft); font-size: 1.2rem; }
+.brandArabic { display: inline-block; margin-left: 0.45rem; unicode-bidi: isolate; color: var(--ink-soft); font-size: 1.2rem; }
 .nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
 .navLink {
   text-decoration: none; color: var(--ink); font-weight: 700;
   padding: 0.35rem 0.8rem; border-radius: 999px; border: 2px solid transparent;
 }
 .navLink:hover { border-color: var(--periwinkle); background: var(--mist); }
-.main { flex: 1; padding-top: 1.75rem; padding-bottom: 3rem; width: 100%; }
+.main { flex: 1; padding-block: 2rem 3rem; width: 100%; }
 .footer { border-top: 2px dashed var(--periwinkle); padding: 1.25rem 0 2rem; }
 .footer p { margin: 0.3rem 0; }
 .navActive { border-color: var(--cobalt); background: var(--mist); }
 @media (max-width: 720px) {
-  .nav { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 0.2rem; scrollbar-width: thin; }
-  .navLink { flex: none; padding: 0.3rem 0.7rem; }
+  .headerInner { gap: 0.4rem; padding-top: 0.55rem; padding-bottom: 0.45rem; }
+  .main { padding-top: 1.4rem; }
+  /* one scrolling row; the fade at the edge shows there is more to swipe */
+  .nav {
+    flex-wrap: nowrap; overflow-x: auto; width: 100%; padding: 0.15rem 1.5rem 0.25rem 0.1rem; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .navLink { flex: none; padding: 0.4rem 0.75rem; }
 }

@@ -14,7 +14,7 @@ export default async function SurahPage({ params }: { params: Promise<{ surah: s
   if (!chapter) notFound();
   return (
     <div className="stack">
-      <Link href="/read" className="small">
+      <Link href="/read" className="small tap">
         ← All surahs
       </Link>
       <h1 className="doodle-title">

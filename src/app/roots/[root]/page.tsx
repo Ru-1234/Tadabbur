@@ -33,7 +33,7 @@ export default async function RootPage({ params, searchParams }: Params) {
   return (
     <div className="stack">
       {from && (
-        <Link href={readHref(from)} className="small">
+        <Link href={readHref(from)} className="small tap">
           ← Back to {from.split(":").slice(0, 2).join(":")}
         </Link>
       )}

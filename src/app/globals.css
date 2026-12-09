@@ -71,7 +71,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5rem; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--cornflower); outline-offset: 2px; border-radius: 6px; }
 
-.container { max-width: 980px; margin: 0 auto; padding: 0 1.25rem; }
+.container { max-width: 980px; margin-inline: auto; padding-inline: 1.25rem; } /* sides only, so it never wipes a page's top/bottom spacing */
+@media (max-width: 420px) { .container { padding-inline: 1rem; } }
 .stack > * + * { margin-top: 1rem; }
 .muted { color: var(--ink-soft); }
 .small { font-size: 0.875rem; }
@@ -138,6 +139,13 @@ details.more > summary::-webkit-details-marker { display: none; }
 details.more > summary::after { content: "+"; margin-inline-start: auto; font-size: 1.3rem; line-height: 1; }
 details.more[open] > summary::after { content: "−"; }
 details.more[open] { padding-bottom: 0.9rem; }
+
+/* Touch screens: grow small controls' tap area without changing how they look. */
+input[type="checkbox"], input[type="radio"] { width: 1.1rem; height: 1.1rem; accent-color: var(--cobalt); vertical-align: -0.15em; }
+@media (pointer: coarse) {
+  a.pill, button.pill, .tap { position: relative; }
+  a.pill::after, button.pill::after, .tap::after { content: ""; position: absolute; inset: -8px -4px; }
+}
 details.more > summary:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
 
 /* Screen-reader-only text, and a skip link that appears on keyboard focus */

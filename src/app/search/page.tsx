@@ -201,7 +201,7 @@ function Results({ result, pin = null }: { result: ReturnType<typeof searchMorph
                 {g.form ? ` · Form ${ROMAN[g.form]}` : ""}
               </span>
               {g.root && (
-                <Link className="small" href={`/roots/${encodeURIComponent(g.root)}`}>
+                <Link className="small tap" href={`/roots/${encodeURIComponent(g.root)}`}>
                   root <bdi className="arabic">{spacedRoot(g.root)}</bdi> →
                 </Link>
               )}
