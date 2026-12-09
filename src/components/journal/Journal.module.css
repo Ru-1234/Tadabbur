@@ -7,7 +7,7 @@
 .promptOn { border-color: var(--cobalt); background: var(--mist); }
 .attach { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .wordChip { display: inline-flex; flex-direction: column; align-items: center; border: 2px solid var(--periwinkle); background: var(--card); border-radius: 14px; padding: 0.1rem 0.6rem 0.3rem; }
-.wordChip :global(.arabic) { font-size: 1.4rem; line-height: 1.7; }
+.wordChip :global(.arabic) { display: block; font-size: 1.4rem; line-height: 2.1; padding-bottom: 0.2em; }
 .wordOn { border-color: var(--cobalt); background: var(--mist); box-shadow: 0 2px 0 var(--cornflower); }
 .row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
 .entry { padding: 1rem; }

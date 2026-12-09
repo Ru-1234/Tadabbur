@@ -9,7 +9,7 @@
 .key { display: inline-block; margin-inline-start: 0.4rem; padding: 0 0.55rem; border-radius: 999px; background: var(--mist); border: 2px solid var(--periwinkle); font-size: 0.9rem; }
 .toggle { display: inline-flex; gap: 0.4rem; align-items: center; }
 .toggle input { width: auto; }
-.words { display: flex; flex-wrap: wrap; gap: 0.35rem 0.25rem; justify-content: flex-start; padding: 0.5rem 0 1rem; }
+.words { display: flex; flex-wrap: wrap; gap: 0.6rem 0.25rem; justify-content: flex-start; padding: 0.5rem 0 1rem; }
 .word {
   display: inline-flex; flex-direction: column; align-items: center; gap: 0.15rem;
   border: 2px solid transparent; border-radius: 14px; background: transparent;
@@ -18,8 +18,9 @@
 }
 .word:hover { background: var(--mist); border-color: var(--periwinkle); transform: translateY(-1px); }
 .selected, .selected:hover { background: var(--mist); border-color: var(--cobalt); box-shadow: 0 3px 0 var(--cornflower); }
-.wordAr { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.9; color: var(--ink); }
-.gloss { font-size: 0.78rem; color: var(--ink-soft); text-align: center; line-height: 1.2; }
+/* Amiri Quran sets kasra and other marks well below the baseline: leave room before the gloss. */
+.wordAr { display: block; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 2.2; padding-bottom: 0.3em; color: var(--ink); }
+.gloss { display: block; margin-top: 0.15rem; font-size: 0.78rem; color: var(--ink-soft); text-align: center; line-height: 1.25; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
 .translation { border-top: 2px dashed var(--periwinkle); padding-top: 1rem; }
 .translation p { font-size: 1.08rem; margin: 0 0 0.5rem; }

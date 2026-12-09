@@ -8,7 +8,7 @@
 .rootInline { font-size: 1.4rem; color: var(--cobalt); }
 .words { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .word { border: 2px solid var(--periwinkle); background: var(--card); border-radius: 14px; padding: 0.1rem 0.6rem; }
-.word :global(.arabic) { font-size: 1.7rem; line-height: 1.9; }
+.word :global(.arabic) { display: block; font-size: 1.7rem; line-height: 2.2; padding-bottom: 0.2em; }
 .word:not(:disabled):hover { border-color: var(--cobalt); background: var(--mist); }
 .word:disabled { cursor: default; }
 .target { border-color: var(--cobalt); background: var(--mist); box-shadow: 0 3px 0 var(--cornflower); }
